@@ -1,0 +1,721 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using QuizApi.Data;
+using QuizApi.DTOs;
+using QuizApi.Models;
+
+namespace QuizApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class QuizzesController : ControllerBase
+{
+    private readonly AppDbContext _context;
+
+    public QuizzesController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: api/Quizzes (Paginated, Searchable, & Sortable)
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<ActionResult<PagedResult<QuizDto>>> GetQuizzes(
+        [FromQuery] int? categoryId,
+        [FromQuery] string? search,
+        [FromQuery] string? sortBy = "date",
+        [FromQuery] bool isDescending = true,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        pageNumber = pageNumber < 1 ? 1 : pageNumber;
+        pageSize = pageSize > 50 ? 50 : (pageSize < 1 ? 10 : pageSize);
+
+        var query = _context.Quizzes.AsNoTracking().AsQueryable();
+
+        if (categoryId.HasValue)
+        {
+            query = query.Where(q => q.CategoryId == categoryId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTerm = search.Trim().ToLower();
+            query = query.Where(q => q.Title.ToLower().Contains(searchTerm) ||
+                                     (q.Description != null && q.Description.ToLower().Contains(searchTerm)));
+        }
+
+        query = sortBy?.ToLower() switch
+        {
+            "title" => isDescending ? query.OrderByDescending(q => q.Title) : query.OrderBy(q => q.Title),
+            "questions" => isDescending ? query.OrderByDescending(q => q.Questions.Count) : query.OrderBy(q => q.Questions.Count),
+            _ => isDescending ? query.OrderByDescending(q => q.Id) : query.OrderBy(q => q.Id)
+        };
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(q => new QuizDto
+            {
+                Id = q.Id,
+                Title = q.Title,
+                Description = q.Description,
+                CategoryId = q.CategoryId,
+                CategoryName = q.Category != null ? q.Category.Name : null,
+                TimeLimitInMinutes = q.TimeLimitInMinutes ?? 0
+            })
+            .ToListAsync();
+
+        return Ok(new PagedResult<QuizDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        });
+    }
+
+    // GET: api/Quizzes/5
+    [HttpGet("{id}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<QuizDto>> GetQuiz(int id)
+    {
+        var quiz = await _context.Quizzes
+            .Include(q => q.Questions)
+            .ThenInclude(q => q.Options)
+            .FirstOrDefaultAsync(q => q.Id == id);
+
+        if (quiz == null)
+            return NotFound(new { message = "Quiz not found." });
+
+        var quizDto = new QuizDto
+        {
+            Id = quiz.Id,
+            Title = quiz.Title,
+            Description = quiz.Description,
+            CategoryId = quiz.CategoryId,
+            TimeLimitInMinutes = quiz.TimeLimitInMinutes ?? 0,
+            PassingPercentage = quiz.PassingPercentage,
+            Questions = quiz.Questions.Select(q => new QuestionDto
+            {
+                Id = q.Id,
+                Text = q.Text,
+                Options = q.Options.Select(o => new OptionDto
+                {
+                    Id = o.Id,
+                    Text = o.Text,
+                    IsCorrect = o.IsCorrect // Used by the frontend to reveal correctness immediately, one question at a time
+                }).ToList()
+            }).ToList()
+        };
+
+        return Ok(quizDto);
+    }
+
+    // POST: api/Quizzes (Create Quiz)
+    [HttpPost]
+    [Authorize(Roles = "Admin,Creator")]
+    public async Task<ActionResult<QuizDto>> CreateQuiz([FromBody] CreateQuizDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var quiz = new Quiz
+        {
+            Title = dto.Title,
+            Description = dto.Description,
+            CategoryId = dto.CategoryId,
+            TimeLimitInMinutes = dto.TimeLimitInMinutes,
+            PassingPercentage = dto.PassingPercentage is > 0 and <= 100 ? dto.PassingPercentage : 50,
+            CreatorId = userId,
+            Questions = dto.Questions.Select(q => new Question
+            {
+                Text = q.Text,
+                Options = q.Options.Select(o => new Option
+                {
+                    Text = o.Text,
+                    IsCorrect = o.IsCorrect
+                }).ToList()
+            }).ToList()
+        };
+
+        _context.Quizzes.Add(quiz);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetQuiz), new { id = quiz.Id }, new QuizDto
+        {
+            Id = quiz.Id,
+            Title = quiz.Title,
+            Description = quiz.Description,
+            CategoryId = quiz.CategoryId,
+            TimeLimitInMinutes = quiz.TimeLimitInMinutes ?? 0,
+            PassingPercentage = quiz.PassingPercentage
+        });
+    }
+
+    // POST: api/Quizzes/5/import-questions (Import Questions JSON)
+    [HttpPost("{id}/import-questions")]
+    [Authorize(Roles = "Admin,Creator")]
+    public async Task<IActionResult> ImportQuestions(int id, [FromBody] ImportQuizQuestionsDto dto)
+    {
+        if (dto == null || dto.Questions == null || !dto.Questions.Any())
+        {
+            return BadRequest(new { message = "No valid questions were provided in the JSON payload." });
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        var isAdmin = User.IsInRole("Admin");
+
+        var quiz = await _context.Quizzes
+            .Include(q => q.Questions)
+            .FirstOrDefaultAsync(q => q.Id == id);
+
+        if (quiz == null)
+            return NotFound(new { message = "Quiz not found." });
+
+        if (quiz.CreatorId != userId && !isAdmin)
+            return Forbid();
+
+        // Validate JSON Structure
+        for (int i = 0; i < dto.Questions.Count; i++)
+        {
+            var q = dto.Questions[i];
+            if (string.IsNullOrWhiteSpace(q.Text))
+            {
+                return BadRequest(new { message = $"Question at index {i} has empty question text." });
+            }
+
+            if (q.Options == null || q.Options.Count < 2)
+            {
+                return BadRequest(new { message = $"Question '{q.Text}' must contain at least 2 options." });
+            }
+
+            if (!q.Options.Any(o => o.IsCorrect))
+            {
+                return BadRequest(new { message = $"Question '{q.Text}' must have at least one correct option." });
+            }
+        }
+
+        try
+        {
+            foreach (var importQ in dto.Questions)
+            {
+                var question = new Question
+                {
+                    QuizId = id,
+                    Text = importQ.Text,
+                    Options = importQ.Options.Select(o => new Option
+                    {
+                        Text = o.Text,
+                        IsCorrect = o.IsCorrect
+                    }).ToList()
+                };
+
+                _context.Questions.Add(question);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = $"Successfully imported {dto.Questions.Count} question(s) into the quiz.",
+                importedCount = dto.Questions.Count
+            });
+        }
+        catch (Exception ex)
+        {
+            var innerMessage = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+            return StatusCode(500, new { message = $"Database Import Error: {innerMessage}" });
+        }
+    }
+
+    // PUT: api/Quizzes/5
+    [HttpPut("{id}")]
+    [Authorize(Roles = "Admin,Creator")]
+    public async Task<IActionResult> UpdateQuiz(int id, [FromBody] UpdateQuizDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        var isAdmin = User.IsInRole("Admin");
+
+        var quiz = await _context.Quizzes
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Options)
+            .FirstOrDefaultAsync(q => q.Id == id);
+
+        if (quiz == null) return NotFound(new { message = "Quiz not found." });
+        if (quiz.CreatorId != userId && !isAdmin) return Forbid();
+
+        var categoryExists = await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId);
+        if (!categoryExists) return BadRequest(new { message = "Invalid CategoryId." });
+
+        try
+        {
+            quiz.Title = dto.Title;
+            quiz.Description = dto.Description;
+            quiz.CategoryId = dto.CategoryId;
+            quiz.TimeLimitInMinutes = dto.TimeLimitInMinutes;
+
+            if (dto.PassingPercentage is > 0 and <= 100)
+            {
+                quiz.PassingPercentage = dto.PassingPercentage;
+            }
+
+            var questionIds = quiz.Questions.Select(q => q.Id).ToList();
+            bool hasUserAnswers = await _context.UserQuizAnswers
+                .AnyAsync(a => questionIds.Contains(a.QuestionId));
+
+            if (hasUserAnswers)
+            {
+                var existingQuestions = quiz.Questions.ToList();
+
+                for (int i = 0; i < dto.Questions.Count; i++)
+                {
+                    var incomingQ = dto.Questions[i];
+
+                    if (i < existingQuestions.Count)
+                    {
+                        var existingQ = existingQuestions[i];
+                        existingQ.Text = incomingQ.Text;
+
+                        var existingOptions = existingQ.Options.ToList();
+                        for (int j = 0; j < incomingQ.Options.Count; j++)
+                        {
+                            var incomingOpt = incomingQ.Options[j];
+                            if (j < existingOptions.Count)
+                            {
+                                var existingOpt = existingOptions[j];
+                                existingOpt.Text = incomingOpt.Text;
+                                existingOpt.IsCorrect = incomingOpt.IsCorrect;
+                            }
+                            else
+                            {
+                                existingQ.Options.Add(new Option
+                                {
+                                    Text = incomingOpt.Text,
+                                    IsCorrect = incomingOpt.IsCorrect
+                                });
+                            }
+                        }
+                    }
+                    else
+                    {
+                        quiz.Questions.Add(new Question
+                        {
+                            Text = incomingQ.Text,
+                            Options = incomingQ.Options.Select(o => new Option
+                            {
+                                Text = o.Text,
+                                IsCorrect = o.IsCorrect
+                            }).ToList()
+                        });
+                    }
+                }
+            }
+            else
+            {
+                _context.Questions.RemoveRange(quiz.Questions);
+                quiz.Questions = dto.Questions.Select(q => new Question
+                {
+                    Text = q.Text,
+                    Options = q.Options.Select(o => new Option
+                    {
+                        Text = o.Text,
+                        IsCorrect = o.IsCorrect
+                    }).ToList()
+                }).ToList();
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Quiz updated successfully." });
+        }
+        catch (Exception ex)
+        {
+            var innerMessage = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+            return StatusCode(500, new { message = $"Database Update Error: {innerMessage}" });
+        }
+    }
+
+    // PATCH: api/Quizzes/5/passing-threshold (Admin sets the pass mark, e.g. 60 or 70)
+    [HttpPatch("{id}/passing-threshold")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdatePassingThreshold(int id, [FromBody] UpdatePassingThresholdDto dto)
+    {
+        if (dto.PassingPercentage < 0 || dto.PassingPercentage > 100)
+        {
+            return BadRequest(new { message = "Passing percentage must be between 0 and 100." });
+        }
+
+        var quiz = await _context.Quizzes.FindAsync(id);
+        if (quiz == null)
+            return NotFound(new { message = "Quiz not found." });
+
+        quiz.PassingPercentage = dto.PassingPercentage;
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = $"Passing threshold updated to {dto.PassingPercentage}%.", passingPercentage = quiz.PassingPercentage });
+    }
+
+    // DELETE: api/Quizzes/5
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin,Creator")]
+    public async Task<IActionResult> DeleteQuiz(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        var quiz = await _context.Quizzes.FirstOrDefaultAsync(q => q.Id == id);
+
+        if (quiz == null)
+        {
+            return NotFound(new { message = "Quiz not found." });
+        }
+
+        if (!isAdmin && !string.IsNullOrEmpty(quiz.CreatorId) && quiz.CreatorId != userId)
+        {
+            return Forbid();
+        }
+
+        try
+        {
+            var attempts = await _context.UserQuizAttempts.Where(a => a.QuizId == id).ToListAsync();
+            if (attempts.Any())
+            {
+                _context.UserQuizAttempts.RemoveRange(attempts);
+            }
+
+            _context.Quizzes.Remove(quiz);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Quiz deleted successfully." });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = $"Database deletion error: {ex.InnerException?.Message ?? ex.Message}" });
+        }
+    }
+
+    // POST: api/Quizzes/submit
+    [HttpPost("submit")]
+    [AllowAnonymous]
+    public async Task<ActionResult<QuizResultDto>> SubmitQuiz([FromBody] QuizSubmissionDto submission)
+    {
+        var quiz = await _context.Quizzes
+            .Include(q => q.Questions)
+            .ThenInclude(q => q.Options)
+            .FirstOrDefaultAsync(q => q.Id == submission.QuizId);
+
+        if (quiz == null)
+            return NotFound(new { message = "Quiz not found." });
+
+        var completedAt = DateTime.UtcNow;
+
+        if (quiz.TimeLimitInMinutes.HasValue && quiz.TimeLimitInMinutes.Value > 0)
+        {
+            var allowedDuration = TimeSpan.FromMinutes(quiz.TimeLimitInMinutes.Value);
+            var gracePeriod = TimeSpan.FromSeconds(60);
+            var timeTaken = completedAt - submission.StartedAt;
+
+            if (timeTaken > (allowedDuration + gracePeriod))
+            {
+                return BadRequest(new
+                {
+                    message = "Time limit exceeded! Your submission was rejected because it took too long.",
+                    timeTakenInSeconds = Math.Round(timeTaken.TotalSeconds),
+                    allowedMinutes = quiz.TimeLimitInMinutes.Value
+                });
+            }
+        }
+
+        int score = 0;
+        int totalQuestions = quiz.Questions.Count;
+        var userAnswers = new List<UserQuizAnswer>();
+
+        foreach (var question in quiz.Questions)
+        {
+            bool hasAnswered = submission.Answers.TryGetValue(question.Id, out int selectedOptionId);
+
+            if (hasAnswered)
+            {
+                var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
+                bool isCorrect = correctOption != null && correctOption.Id == selectedOptionId;
+
+                if (isCorrect)
+                {
+                    score++;
+                }
+
+                userAnswers.Add(new UserQuizAnswer
+                {
+                    QuestionId = question.Id,
+                    SelectedOptionId = selectedOptionId,
+                    IsCorrect = isCorrect
+                });
+            }
+        }
+
+        double percentage = totalQuestions > 0 ? (double)score / totalQuestions * 100 : 0;
+        double passThreshold = quiz.PassingPercentage > 0 ? quiz.PassingPercentage : 50;
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // Every submission is recorded now, including guests, so Admins can review guest attempts too.
+        var attempt = new UserQuizAttempt
+        {
+            QuizId = quiz.Id,
+            UserId = string.IsNullOrEmpty(userId) ? null : userId,
+            GuestName = string.IsNullOrEmpty(userId)
+                ? (string.IsNullOrWhiteSpace(submission.GuestName) ? "Guest" : submission.GuestName.Trim())
+                : null,
+            Score = score,
+            TotalQuestions = totalQuestions,
+            Percentage = percentage,
+            StartedAt = submission.StartedAt,
+            CompletedAt = completedAt,
+            UserQuizAnswers = userAnswers
+        };
+
+        _context.UserQuizAttempts.Add(attempt);
+        await _context.SaveChangesAsync();
+
+        return Ok(new QuizResultDto
+        {
+            QuizId = quiz.Id,
+            AttemptId = attempt.Id,
+            Score = score,
+            TotalQuestions = totalQuestions,
+            Percentage = Math.Round(percentage, 2),
+            PassingPercentage = passThreshold,
+            Passed = percentage >= passThreshold,
+            Message = percentage >= passThreshold ? "Congratulations! You passed!" : "Keep practicing!"
+        });
+    }
+
+    // GET: api/Quizzes/attempts/{attemptId} (Detailed history: each question, chosen option, correct option)
+    [HttpGet("attempts/{attemptId:int}")]
+    public async Task<IActionResult> GetAttemptDetail(int attemptId)
+    {
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        var attempt = await _context.UserQuizAttempts
+            .Include(a => a.Quiz)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.Question)
+                    .ThenInclude(q => q.Options)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.SelectedOption)
+            .FirstOrDefaultAsync(a => a.Id == attemptId);
+
+        if (attempt == null)
+            return NotFound(new { message = "Attempt not found." });
+
+        bool isGuestAttempt = string.IsNullOrEmpty(attempt.UserId);
+
+        // Owners can view their own attempts; guest attempts and other users' attempts are Admin-only.
+        if (!isAdmin && (isGuestAttempt || attempt.UserId != currentUserId))
+            return Forbid();
+
+        var detail = new
+        {
+            id = attempt.Id,
+            quizId = attempt.QuizId,
+            quizTitle = attempt.Quiz != null ? attempt.Quiz.Title : "Quiz",
+            userId = attempt.UserId,
+            guestName = attempt.GuestName,
+            isGuest = isGuestAttempt,
+            score = attempt.Score,
+            totalQuestions = attempt.TotalQuestions,
+            percentage = attempt.Percentage,
+            startedAt = attempt.StartedAt,
+            completedAt = attempt.CompletedAt,
+            questions = attempt.UserQuizAnswers.Select(uqa => new
+            {
+                questionId = uqa.QuestionId,
+                questionText = uqa.Question != null ? uqa.Question.Text : "Question",
+                options = uqa.Question != null
+                    ? uqa.Question.Options.Select(o => new { id = o.Id, text = o.Text }).ToList()
+                    : null,
+                selectedOptionId = uqa.SelectedOptionId,
+                selectedOptionText = uqa.SelectedOption != null ? uqa.SelectedOption.Text : "Not Answered",
+                correctOptionId = uqa.Question != null && uqa.Question.Options.Any(o => o.IsCorrect)
+                    ? uqa.Question.Options.First(o => o.IsCorrect).Id
+                    : (int?)null,
+                correctOptionText = uqa.Question != null && uqa.Question.Options.Any(o => o.IsCorrect)
+                    ? uqa.Question.Options.First(o => o.IsCorrect).Text
+                    : "N/A",
+                isCorrect = uqa.IsCorrect
+            }).ToList()
+        };
+
+        return Ok(detail);
+    }
+
+    // GET: api/Quizzes/attempts/all (Admin: every attempt, including guests)
+    [HttpGet("attempts/all")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllAttempts(
+        [FromQuery] int? quizId,
+        [FromQuery] bool? guestsOnly,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        pageNumber = pageNumber < 1 ? 1 : pageNumber;
+        pageSize = pageSize > 100 ? 100 : (pageSize < 1 ? 20 : pageSize);
+
+        var query = _context.UserQuizAttempts
+            .Include(a => a.Quiz)
+            .AsQueryable();
+
+        if (quizId.HasValue)
+            query = query.Where(a => a.QuizId == quizId.Value);
+
+        if (guestsOnly == true)
+            query = query.Where(a => a.UserId == null);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(a => a.CompletedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new
+            {
+                id = a.Id,
+                quizId = a.QuizId,
+                quizTitle = a.Quiz != null ? a.Quiz.Title : "Quiz",
+                userId = a.UserId,
+                guestName = a.GuestName,
+                isGuest = a.UserId == null,
+                score = a.Score,
+                totalQuestions = a.TotalQuestions,
+                percentage = a.Percentage,
+                completedAt = a.CompletedAt
+            })
+            .ToListAsync();
+
+        return Ok(new { items, totalCount, pageNumber, pageSize });
+    }
+
+    // GET: api/Quizzes/user-attempts/{userId}
+    [HttpGet("user-attempts/{userId}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetUserAttempts(string userId)
+    {
+        var attempts = await _context.UserQuizAttempts
+            .Include(a => a.Quiz)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.Question)
+                    .ThenInclude(q => q.Options)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.SelectedOption)
+            .Where(a => a.UserId == userId)
+            .OrderByDescending(a => a.CompletedAt)
+            .Select(a => new
+            {
+                id = a.Id,
+                quizTitle = a.Quiz != null ? a.Quiz.Title : "Quiz",
+                score = a.Score,
+                totalQuestions = a.TotalQuestions,
+                percentage = a.Percentage,
+                startedAt = a.StartedAt,
+                completedAt = a.CompletedAt,
+                answers = a.UserQuizAnswers.Select(uqa => new
+                {
+                    questionText = uqa.Question != null ? uqa.Question.Text : "Question",
+                    selectedOptionText = uqa.SelectedOption != null ? uqa.SelectedOption.Text : "Not Answered",
+                    correctOptionText = uqa.Question != null && uqa.Question.Options.Any(o => o.IsCorrect)
+                        ? uqa.Question.Options.First(o => o.IsCorrect).Text
+                        : "N/A",
+                    isCorrect = uqa.IsCorrect
+                }).ToList()
+            })
+            .ToListAsync();
+
+        return Ok(attempts);
+    }
+
+    // GET: api/Quizzes/my-attempts
+    [HttpGet("my-attempts")]
+    public async Task<IActionResult> GetMyAttempts()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized(new { message = "User identity not found in token." });
+        }
+
+        var attempts = await _context.UserQuizAttempts
+            .Include(a => a.Quiz)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.Question)
+                    .ThenInclude(q => q.Options)
+            .Include(a => a.UserQuizAnswers)
+                .ThenInclude(uqa => uqa.SelectedOption)
+            .Where(a => a.UserId == userId)
+            .OrderByDescending(a => a.CompletedAt)
+            .Select(a => new
+            {
+                id = a.Id,
+                quizId = a.QuizId,
+                quizTitle = a.Quiz != null ? a.Quiz.Title : "Quiz",
+                score = a.Score,
+                totalQuestions = a.TotalQuestions,
+                percentage = a.Percentage,
+                startedAt = a.StartedAt,
+                completedAt = a.CompletedAt,
+                answers = a.UserQuizAnswers.Select(uqa => new
+                {
+                    questionText = uqa.Question != null ? uqa.Question.Text : "Question",
+                    selectedOptionText = uqa.SelectedOption != null ? uqa.SelectedOption.Text : "Not Answered",
+                    correctOptionText = uqa.Question != null && uqa.Question.Options.Any(o => o.IsCorrect)
+                        ? uqa.Question.Options.First(o => o.IsCorrect).Text
+                        : "N/A",
+                    isCorrect = uqa.IsCorrect
+                }).ToList()
+            })
+            .ToListAsync();
+
+        return Ok(attempts);
+    }
+
+    // GET: api/Quizzes/{id}/leaderboard
+    [HttpGet("{id}/leaderboard")]
+    [AllowAnonymous]
+    public async Task<ActionResult<IEnumerable<LeaderboardEntryDto>>> GetQuizLeaderboard(int id, [FromQuery] int top = 10)
+    {
+        var quizExists = await _context.Quizzes.AnyAsync(q => q.Id == id);
+        if (!quizExists)
+        {
+            return NotFound(new { message = "Quiz not found." });
+        }
+
+        var leaderboard = await _context.UserQuizAttempts
+            .Where(a => a.QuizId == id && a.UserId != null) // Guests don't have a stable identity, so they're excluded from the leaderboard
+            .GroupBy(a => a.UserId)
+            .Select(g => g.OrderByDescending(a => a.Percentage)
+                          .ThenBy(a => a.CompletedAt)
+                          .Select(a => new LeaderboardEntryDto
+                          {
+                              UserId = a.UserId,
+                              UserName = a.User != null && a.User.UserName != null ? a.User.UserName : "Unknown User",
+                              HighestScore = a.Score,
+                              TotalQuestions = a.TotalQuestions,
+                              HighestPercentage = a.Percentage,
+                              AchievedAt = a.CompletedAt
+                          })
+                          .FirstOrDefault())
+            .Where(l => l != null)
+            .OrderByDescending(l => l!.HighestPercentage)
+            .ThenBy(l => l!.AchievedAt)
+            .Take(top)
+            .ToListAsync();
+
+        return Ok(leaderboard);
+    }
+}

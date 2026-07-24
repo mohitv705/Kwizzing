@@ -344,6 +344,9 @@ namespace QuizApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<double>("PassingPercentage")
+                        .HasColumnType("float");
+
                     b.Property<int?>("TimeLimitInMinutes")
                         .HasColumnType("int");
 

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Linq;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -67,7 +68,9 @@ public class QuizzesController : ControllerBase
                 Description = q.Description,
                 CategoryId = q.CategoryId,
                 CategoryName = q.Category != null ? q.Category.Name : null,
-                TimeLimitInMinutes = q.TimeLimitInMinutes ?? 0
+                TimeLimitInMinutes = q.TimeLimitInMinutes ?? 0,
+                PassingPercentage = q.PassingPercentage,
+                QuestionsCount= q.Questions.Count
             })
             .ToListAsync();
 
@@ -238,7 +241,7 @@ public class QuizzesController : ControllerBase
 
     // PUT: api/Quizzes/5
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Creator")]
+    [Authorize(Roles = "Admin,Creator")]   
     public async Task<IActionResult> UpdateQuiz(int id, [FromBody] UpdateQuizDto dto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -255,6 +258,9 @@ public class QuizzesController : ControllerBase
         var categoryExists = await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId);
         if (!categoryExists) return BadRequest(new { message = "Invalid CategoryId." });
 
+        if (dto.Questions == null || !dto.Questions.Any())
+            return BadRequest(new { message = "A quiz must have at least one question." });
+
         try
         {
             quiz.Title = dto.Title;
@@ -267,69 +273,88 @@ public class QuizzesController : ControllerBase
                 quiz.PassingPercentage = dto.PassingPercentage;
             }
 
-            var questionIds = quiz.Questions.Select(q => q.Id).ToList();
-            bool hasUserAnswers = await _context.UserQuizAnswers
-                .AnyAsync(a => questionIds.Contains(a.QuestionId));
+            // Anything with an existing Id NOT present in the payload was removed
+            // in the edit form — delete it and any answers that reference it.
+            var incomingQuestionIds = dto.Questions
+                .Where(q => q.Id!=0)
+                .Select(q => q.Id)
+                .ToHashSet();
 
-            if (hasUserAnswers)
+            var questionsToRemove = quiz.Questions
+                .Where(q => !incomingQuestionIds.Contains(q.Id))
+                .ToList();
+
+            if (questionsToRemove.Any())
             {
-                var existingQuestions = quiz.Questions.ToList();
+                var removedIds = questionsToRemove.Select(q => q.Id).ToList();
+                var answersToRemove = await _context.UserQuizAnswers
+                    .Where(a => removedIds.Contains(a.QuestionId))
+                    .ToListAsync();
 
-                for (int i = 0; i < dto.Questions.Count; i++)
+                if (answersToRemove.Any())
+                    _context.UserQuizAnswers.RemoveRange(answersToRemove);
+
+                _context.Questions.RemoveRange(questionsToRemove);
+                foreach (var q in questionsToRemove) quiz.Questions.Remove(q);
+            }
+
+            foreach (var incomingQ in dto.Questions)
+            {
+                if (incomingQ.Id != 0)
                 {
-                    var incomingQ = dto.Questions[i];
+                    var existingQ = quiz.Questions.FirstOrDefault(q => q.Id == incomingQ.Id);
+                    if (existingQ == null) continue;
 
-                    if (i < existingQuestions.Count)
+                    existingQ.Text = incomingQ.Text;
+
+                    var incomingOptionIds = incomingQ.Options
+                        .Where(o => o.Id!=0)
+                        .Select(o => o.Id)
+                        .ToHashSet();
+
+                    var optionsToRemove = existingQ.Options
+                        .Where(o => !incomingOptionIds.Contains(o.Id))
+                        .ToList();
+
+                    if (optionsToRemove.Any())
                     {
-                        var existingQ = existingQuestions[i];
-                        existingQ.Text = incomingQ.Text;
+                        _context.Options.RemoveRange(optionsToRemove);
+                        foreach (var o in optionsToRemove) existingQ.Options.Remove(o);
+                    }
 
-                        var existingOptions = existingQ.Options.ToList();
-                        for (int j = 0; j < incomingQ.Options.Count; j++)
+                    foreach (var incomingOpt in incomingQ.Options)
+                    {
+                        if (incomingOpt.Id!= 0)
                         {
-                            var incomingOpt = incomingQ.Options[j];
-                            if (j < existingOptions.Count)
+                            var existingOpt = existingQ.Options.FirstOrDefault(o => o.Id == incomingOpt.Id);
+                            if (existingOpt != null)
                             {
-                                var existingOpt = existingOptions[j];
                                 existingOpt.Text = incomingOpt.Text;
                                 existingOpt.IsCorrect = incomingOpt.IsCorrect;
                             }
-                            else
+                        }
+                        else
+                        {
+                            existingQ.Options.Add(new Option
                             {
-                                existingQ.Options.Add(new Option
-                                {
-                                    Text = incomingOpt.Text,
-                                    IsCorrect = incomingOpt.IsCorrect
-                                });
-                            }
+                                Text = incomingOpt.Text,
+                                IsCorrect = incomingOpt.IsCorrect
+                            });
                         }
                     }
-                    else
-                    {
-                        quiz.Questions.Add(new Question
-                        {
-                            Text = incomingQ.Text,
-                            Options = incomingQ.Options.Select(o => new Option
-                            {
-                                Text = o.Text,
-                                IsCorrect = o.IsCorrect
-                            }).ToList()
-                        });
-                    }
                 }
-            }
-            else
-            {
-                _context.Questions.RemoveRange(quiz.Questions);
-                quiz.Questions = dto.Questions.Select(q => new Question
+                else
                 {
-                    Text = q.Text,
-                    Options = q.Options.Select(o => new Option
+                    quiz.Questions.Add(new Question
                     {
-                        Text = o.Text,
-                        IsCorrect = o.IsCorrect
-                    }).ToList()
-                }).ToList();
+                        Text = incomingQ.Text,
+                        Options = incomingQ.Options.Select(o => new Option
+                        {
+                            Text = o.Text,
+                            IsCorrect = o.IsCorrect
+                        }).ToList()
+                    });
+                }
             }
 
             await _context.SaveChangesAsync();
@@ -342,19 +367,22 @@ public class QuizzesController : ControllerBase
         }
     }
 
-    // PATCH: api/Quizzes/5/passing-threshold (Admin sets the pass mark, e.g. 60 or 70)
     [HttpPatch("{id}/passing-threshold")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Creator")]
     public async Task<IActionResult> UpdatePassingThreshold(int id, [FromBody] UpdatePassingThresholdDto dto)
     {
         if (dto.PassingPercentage < 0 || dto.PassingPercentage > 100)
-        {
             return BadRequest(new { message = "Passing percentage must be between 0 and 100." });
-        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
 
         var quiz = await _context.Quizzes.FindAsync(id);
         if (quiz == null)
             return NotFound(new { message = "Quiz not found." });
+
+        if (quiz.CreatorId != userId && !isAdmin)
+            return Forbid();
 
         quiz.PassingPercentage = dto.PassingPercentage;
         await _context.SaveChangesAsync();
@@ -717,5 +745,33 @@ public class QuizzesController : ControllerBase
             .ToListAsync();
 
         return Ok(leaderboard);
+    }
+
+
+
+
+    // PATCH: api/Quizzes/5/category
+    [HttpPatch("{id}/category")]
+    [Authorize(Roles = "Admin,Creator")]
+    public async Task<IActionResult> UpdateQuizCategory(int id, [FromBody] UpdateQuizCategoryDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        var quiz = await _context.Quizzes.FindAsync(id);
+        if (quiz == null)
+            return NotFound(new { message = "Quiz not found." });
+
+        if (quiz.CreatorId != userId && !isAdmin)
+            return Forbid();
+
+        var categoryExists = await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId);
+        if (!categoryExists)
+            return BadRequest(new { message = "Invalid CategoryId." });
+
+        quiz.CategoryId = dto.CategoryId;
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = "Quiz moved to the new category.", categoryId = quiz.CategoryId });
     }
 }

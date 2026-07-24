@@ -21,6 +21,8 @@ public class QuizDto
     public string? CategoryName { get; internal set; }
 
     public double PassingPercentage { get; set; }
+
+    public int QuestionsCount { get; set; }
 }
 
 public class QuestionDto

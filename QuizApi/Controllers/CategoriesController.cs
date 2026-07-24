@@ -104,7 +104,8 @@ public class CategoriesController : ControllerBase
                 CategoryId = q.CategoryId,
                 CategoryName = q.Category != null ? q.Category.Name : null,
                 TimeLimitInMinutes = q.TimeLimitInMinutes ?? 0,
-                PassingPercentage = q.PassingPercentage
+                PassingPercentage = q.PassingPercentage,
+                QuestionsCount=q.Questions.Count
             })
             .ToListAsync();
 

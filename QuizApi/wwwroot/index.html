@@ -973,6 +973,21 @@
             .password-field input {
                 padding-right: 60px;
             }
+
+            .modal-card {
+                padding: 18px;
+                max-height: 88vh;
+                overflow-y: auto;
+            }
+
+            .import-tabs {
+                flex-wrap: wrap;
+            }
+
+                .import-tabs .tab-btn {
+                    flex: 1 1 auto;
+                    text-align: center;
+                }
         }
 
         @media (max-width: 480px) {
@@ -1156,6 +1171,7 @@
                     <button id="btnManageUsersNav" class="btn-secondary hidden" onclick="loadAdminUsers()" style="flex: 1;">Manage Users</button>
                     <button id="btnGuestAttemptsNav" class="btn-secondary hidden" onclick="loadGuestAttempts()" style="flex: 1;">Guest Attempts</button>
                     <button id="btnMyHistoryNav" onclick="loadMyAttempts()" class="btn-secondary" style="flex: 1;">My History</button>
+                    <button id="btnProfileNav" onclick="showProfileView()" class="btn-secondary" style="flex: 1;">My Profile</button>
                     <button id="btnCreateQuizNav" class="btn-success hidden" onclick="showCreateQuizView()" style="flex: 1;">+ Create Quiz</button>
                 </div>
 
@@ -1291,6 +1307,29 @@
                 </div>
                 <div id="attemptsList"></div>
             </section>
+
+            <!-- MY PROFILE SECTION -->
+            <section id="profileSection" class="hidden">
+                <div class="section-header-row">
+                    <h2>My Profile</h2>
+                    <button class="btn-ghost" onclick="showDashboard()" style="width:auto; padding:8px 14px;">Back to Dashboard</button>
+                </div>
+
+                <form id="profileForm" style="background:var(--paper-bg); border:1px solid var(--rule); padding:16px; border-radius:6px; max-width:420px;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="profileFullName" required placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profileEmail" disabled>
+                    </div>
+                    <div class="action-buttons-group" style="display:flex; gap:8px;">
+                        <button type="submit" class="btn-success" style="flex:1;" id="btnSaveProfile">Save Changes</button>
+                        <button type="button" class="btn-ghost" style="flex:1;" onclick="showDashboard()">Cancel</button>
+                    </div>
+                </form>
+            </section>
         </div>
     </div>
 
@@ -1424,6 +1463,7 @@
         const createQuizSection = document.getElementById('createQuizSection');
         const takeQuizSection = document.getElementById('takeQuizSection');
         const myAttemptsSection = document.getElementById('myAttemptsSection');
+        const profileSection = document.getElementById('profileSection');
         const adminUsersSection = document.getElementById('adminUsersSection');
         const adminUserDetailsSection = document.getElementById('adminUserDetailsSection');
         const adminGuestAttemptsSection = document.getElementById('adminGuestAttemptsSection');
@@ -1436,6 +1476,7 @@
             createQuizSection.classList.add('hidden');
             takeQuizSection.classList.add('hidden');
             myAttemptsSection.classList.add('hidden');
+            profileSection.classList.add('hidden');
             adminUsersSection.classList.add('hidden');
             adminUserDetailsSection.classList.add('hidden');
             adminGuestAttemptsSection.classList.add('hidden');
@@ -1706,23 +1747,28 @@
             const isGuest = !!user.isGuest;
 
             const userRolesEl = document.getElementById('userRoles');
-            if (isGuest) {
+            // Role text is only meaningful/interesting for Admins & Creators —
+            // a plain "User" account doesn't need it called out.
+            if (isGuest || !canManage) {
                 userRolesEl.textContent = '';
                 userRolesEl.classList.add('hidden');
             } else {
-                // Always show the role, even plain "User" — hiding it here previously
-                // made it impossible to tell "not an Admin account" from "bug".
                 userRolesEl.textContent = `Role: ${roles.length ? roles.join(', ') : 'User'}`;
                 userRolesEl.classList.remove('hidden');
             }
 
             const btnHistory = document.getElementById('btnMyHistoryNav');
+            const btnProfile = document.getElementById('btnProfileNav');
             if (isGuest) {
                 btnHistory.classList.add('hidden');
                 btnHistory.style.setProperty('display', 'none', 'important');
+                btnProfile.classList.add('hidden');
+                btnProfile.style.setProperty('display', 'none', 'important');
             } else {
                 btnHistory.classList.remove('hidden');
                 btnHistory.style.removeProperty('display');
+                btnProfile.classList.remove('hidden');
+                btnProfile.style.removeProperty('display');
             }
 
             const btnCreate = document.getElementById('btnCreateQuizNav');
@@ -1840,27 +1886,27 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                <div>
-                                                    <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(quiz.title)}</strong>
-                                                    ${quiz.categoryName ? `<span class="badge">${escapeHtml(quiz.categoryName)}</span>` : ''}
-                                                    <span class="badge" style="background-color: var(--stamp-green-soft); color: var(--stamp-green);">Pass: ${passPct}%</span>
-                                                    <span class="badge" style="background-color: var(--gold-soft); color: var(--gold);">${qCount} Question${qCount === 1 ? '' : 's'}</span>
-                                                    <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(quiz.description) || 'No description provided'}</p>
-                                                    <span class="timer-pill ${quiz.timeLimitInMinutes > 0 ? 'timed' : 'untimed'}" style="margin-top:6px;">
-                                                        ${quiz.timeLimitInMinutes > 0 ? `⏱ ${quiz.timeLimitInMinutes} MIN` : '∞ UNTIMED'}
-                                                    </span>
-                                                </div>
-                                                <div class="quiz-actions">
-                                                    <button style="width:auto; padding:9px 16px;" onclick="startQuiz(${quiz.id})">Start</button>
-                                                    ${canManage ? `
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="updatePassingThreshold(${quiz.id}, ${passPct})">Set Pass %</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openMoveCategoryModal(${quiz.id}, ${quiz.categoryId})">Move Category</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openImportModal(${quiz.id}, '${escapeHtml(quiz.title)}')">Import JSON</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editQuiz(${quiz.id})">Edit</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteQuiz(${quiz.id})">Delete</button>
-                                                    ` : ''}
-                                                </div>
-                                            `;
+                                                    <div>
+                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(quiz.title)}</strong>
+                                                        ${quiz.categoryName ? `<span class="badge">${escapeHtml(quiz.categoryName)}</span>` : ''}
+                                                        <span class="badge" style="background-color: var(--stamp-green-soft); color: var(--stamp-green);">Pass: ${passPct}%</span>
+                                                        <span class="badge" style="background-color: var(--gold-soft); color: var(--gold);">${qCount} Question${qCount === 1 ? '' : 's'}</span>
+                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(quiz.description) || 'No description provided'}</p>
+                                                        <span class="timer-pill ${quiz.timeLimitInMinutes > 0 ? 'timed' : 'untimed'}" style="margin-top:6px;">
+                                                            ${quiz.timeLimitInMinutes > 0 ? `⏱ ${quiz.timeLimitInMinutes} MIN` : '∞ UNTIMED'}
+                                                        </span>
+                                                    </div>
+                                                    <div class="quiz-actions">
+                                                        <button style="width:auto; padding:9px 16px;" onclick="startQuiz(${quiz.id})">Start</button>
+                                                        ${canManage ? `
+                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="updatePassingThreshold(${quiz.id}, ${passPct})">Set Pass %</button>
+                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openMoveCategoryModal(${quiz.id}, ${quiz.categoryId})">Move Category</button>
+                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openImportModal(${quiz.id}, '${escapeHtml(quiz.title)}')">Import JSON</button>
+                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editQuiz(${quiz.id})">Edit</button>
+                                                            <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteQuiz(${quiz.id})">Delete</button>
+                                                        ` : ''}
+                                                    </div>
+                                                `;
                     quizList.appendChild(item);
                 });
             } catch (err) {
@@ -2132,16 +2178,16 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                <div>
-                                                    <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(c.name)}</strong>
-                                                    <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(c.description) || 'No description'}</p>
-                                                </div>
-                                                <div class="quiz-actions">
-                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="loadQuizzesForCategoryView(${c.id})">Browse Quizzes</button>
-                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editCategory(${c.id}, '${escapeHtml(c.name)}', '${escapeHtml(c.description || '')}')">Edit</button>
-                                                    <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteCategory(${c.id})">Delete</button>
-                                                </div>
-                                            `;
+                                                    <div>
+                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(c.name)}</strong>
+                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(c.description) || 'No description'}</p>
+                                                    </div>
+                                                    <div class="quiz-actions">
+                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="loadQuizzesForCategoryView(${c.id})">Browse Quizzes</button>
+                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editCategory(${c.id}, '${escapeHtml(c.name)}', '${escapeHtml(c.description || '')}')">Edit</button>
+                                                        <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteCategory(${c.id})">Delete</button>
+                                                    </div>
+                                                `;
                     list.appendChild(item);
                 });
             } catch (err) {
@@ -2327,25 +2373,25 @@
                 const letter = String.fromCharCode(65 + oIdx);
 
                 optionsHtml += `
-                            <div class="option-row">
-                                <input type="radio" id="${radioId}" name="correct_${qIdx}" value="${oIdx}" ${isChecked ? 'checked' : ''}>
-                                <label for="${radioId}" class="bubble" data-letter="${letter}" title="Mark as correct answer"></label>
-                                <input type="text" class="opt-text" data-option-id="${optId}" placeholder="Option ${oIdx + 1}" value="${escapeHtml(optVal)}" required>
-                            </div>
-                        `;
+                                <div class="option-row">
+                                    <input type="radio" id="${radioId}" name="correct_${qIdx}" value="${oIdx}" ${isChecked ? 'checked' : ''}>
+                                    <label for="${radioId}" class="bubble" data-letter="${letter}" title="Mark as correct answer"></label>
+                                    <input type="text" class="opt-text" data-option-id="${optId}" placeholder="Option ${oIdx + 1}" value="${escapeHtml(optVal)}" required>
+                                </div>
+                            `;
             }
 
             qDiv.innerHTML = `
-                        <div class="section-header-row" style="margin-bottom:0;">
-                            <label style="margin-bottom:0;">Question ${qIdx + 1}</label>
-                            <button type="button" class="btn-danger" style="width:auto; padding:5px 10px; font-size:11.5px;" onclick="removeQuestionBlock(this)">Remove</button>
-                        </div>
-                        <div class="form-group">
-                            <input type="text" class="q-text" placeholder="Enter question..." value="${data ? escapeHtml(data.text) : ''}" required>
-                        </div>
-                        <label style="margin-top:10px;">Options — tap a bubble to mark the correct answer</label>
-                        ${optionsHtml}
-                    `;
+                            <div class="section-header-row" style="margin-bottom:0;">
+                                <label style="margin-bottom:0;">Question ${qIdx + 1}</label>
+                                <button type="button" class="btn-danger" style="width:auto; padding:5px 10px; font-size:11.5px;" onclick="removeQuestionBlock(this)">Remove</button>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" class="q-text" placeholder="Enter question..." value="${data ? escapeHtml(data.text) : ''}" required>
+                            </div>
+                            <label style="margin-top:10px;">Options — tap a bubble to mark the correct answer</label>
+                            ${optionsHtml}
+                        `;
 
             list.appendChild(qDiv);
         }
@@ -2439,24 +2485,24 @@
             q.options.forEach((opt, oIdx) => {
                 const letter = String.fromCharCode(65 + oIdx);
                 optionsHtml += `
-                                            <div class="option-row" data-option-id="${opt.id}" data-is-correct="${opt.isCorrect}">
-                                                <span class="bubble" data-letter="${letter}"></span>
-                                                <span class="option-label" onclick="selectOption(${opt.id})">
-                                                    <span class="option-text">${escapeHtml(opt.text)}</span>
-                                                </span>
-                                            </div>
-                                        `;
+                                                <div class="option-row" data-option-id="${opt.id}" data-is-correct="${opt.isCorrect}">
+                                                    <span class="bubble" data-letter="${letter}"></span>
+                                                    <span class="option-label" onclick="selectOption(${opt.id})">
+                                                        <span class="option-text">${escapeHtml(opt.text)}</span>
+                                                    </span>
+                                                </div>
+                                            `;
             });
 
             container.innerHTML = `
-                                        <div class="question-block">
-                                            <p style="font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-bottom:8px;">
-                                                ${currentQuestionIndex + 1}. ${escapeHtml(q.text)}
-                                            </p>
-                                            ${optionsHtml}
-                                            <div id="questionFeedback"></div>
-                                        </div>
-                                    `;
+                                            <div class="question-block">
+                                                <p style="font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-bottom:8px;">
+                                                    ${currentQuestionIndex + 1}. ${escapeHtml(q.text)}
+                                                </p>
+                                                ${optionsHtml}
+                                                <div id="questionFeedback"></div>
+                                            </div>
+                                        `;
 
             nextBtn.disabled = true;
             nextBtn.textContent = 'Select an answer to continue';
@@ -2573,44 +2619,44 @@
         function renderQuestionBreakdown(items) {
             if (!items || items.length === 0) {
                 return `
-                                        <div class="attempt-questions-breakdown">
-                                            <div class="breakdown-title" style="color:var(--ink-soft); font-size:13px; font-weight:normal; margin-bottom:0;">
-                                                <em>No question details stored for this attempt.</em>
+                                            <div class="attempt-questions-breakdown">
+                                                <div class="breakdown-title" style="color:var(--ink-soft); font-size:13px; font-weight:normal; margin-bottom:0;">
+                                                    <em>No question details stored for this attempt.</em>
+                                                </div>
                                             </div>
-                                        </div>
-                                    `;
+                                        `;
             }
 
             return `
-                                    <div class="attempt-questions-breakdown">
-                                        <div class="breakdown-title">Detailed Question Review</div>
-                                        ${items.map((item, index) => {
+                                        <div class="attempt-questions-breakdown">
+                                            <div class="breakdown-title">Detailed Question Review</div>
+                                            ${items.map((item, index) => {
                 const qText = item.questionText || `Question ${index + 1}`;
                 const chosenOpt = item.selectedOptionText || 'Not Answered';
                 const correctOpt = item.correctOptionText || 'N/A';
                 const isCorrect = item.isCorrect === true;
 
                 return `
-                                                <div class="q-review-card">
-                                                    <div class="q-review-text">${index + 1}. ${escapeHtml(qText)}</div>
-                                                    <div class="ans-row">
-                                                        <span class="ans-label">Your Choice:</span>
-                                                        <span class="ans-val ${isCorrect ? 'correct' : 'incorrect'}">
-                                                            ${isCorrect ? '✓' : '✗'} ${escapeHtml(chosenOpt)}
-                                                        </span>
+                                                    <div class="q-review-card">
+                                                        <div class="q-review-text">${index + 1}. ${escapeHtml(qText)}</div>
+                                                        <div class="ans-row">
+                                                            <span class="ans-label">Your Choice:</span>
+                                                            <span class="ans-val ${isCorrect ? 'correct' : 'incorrect'}">
+                                                                ${isCorrect ? '✓' : '✗'} ${escapeHtml(chosenOpt)}
+                                                            </span>
+                                                        </div>
+                                                        ${!isCorrect ? `
+                                                        <div class="ans-row">
+                                                            <span class="ans-label">Correct Answer:</span>
+                                                            <span class="ans-val target-correct">
+                                                                ✓ ${escapeHtml(correctOpt)}
+                                                            </span>
+                                                        </div>` : ''}
                                                     </div>
-                                                    ${!isCorrect ? `
-                                                    <div class="ans-row">
-                                                        <span class="ans-label">Correct Answer:</span>
-                                                        <span class="ans-val target-correct">
-                                                            ✓ ${escapeHtml(correctOpt)}
-                                                        </span>
-                                                    </div>` : ''}
-                                                </div>
-                                            `;
+                                                `;
             }).join('')}
-                                    </div>
-                                `;
+                                        </div>
+                                    `;
         }
 
         // Generic collapse/expand toggle used by every attempt card (My History,
@@ -2647,50 +2693,50 @@
             const questionsHtml = renderQuestionBreakdown(attempt.answers || []);
 
             return `
-                                        <div class="attempt-card">
-                                            <div class="attempt-header" onclick="toggleAttemptCard(this)">
-                                                <div class="attempt-header-main">
-                                                    <span class="chevron">▶</span>
-                                                    <div>
-                                                        <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(attempt.quizTitle || 'Quiz Attempt')}</strong>
-                                                        <span style="font-size:11.5px; color:var(--ink-soft);">${completedDate}</span>
+                                            <div class="attempt-card">
+                                                <div class="attempt-header" onclick="toggleAttemptCard(this)">
+                                                    <div class="attempt-header-main">
+                                                        <span class="chevron">▶</span>
+                                                        <div>
+                                                            <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(attempt.quizTitle || 'Quiz Attempt')}</strong>
+                                                            <span style="font-size:11.5px; color:var(--ink-soft);">${completedDate}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stamp ${passed ? 'pass' : 'fail'}">
+                                                        <span class="stamp-pct">${attempt.percentage}%</span>
+                                                        <span class="stamp-frac">${attempt.score}/${attempt.totalQuestions}</span>
                                                     </div>
                                                 </div>
-                                                <div class="stamp ${passed ? 'pass' : 'fail'}">
-                                                    <span class="stamp-pct">${attempt.percentage}%</span>
-                                                    <span class="stamp-frac">${attempt.score}/${attempt.totalQuestions}</span>
+                                                <div class="attempt-body hidden">
+                                                    <div class="attempt-details-grid">
+                                                        <div class="detail-item">
+                                                            <span class="label">Attempt ID</span>
+                                                            <span class="value">#${attempt.id}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="label">Status</span>
+                                                            <span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">
+                                                                ${passed ? 'PASSED' : 'FAILED'}
+                                                            </span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="label">Pass Mark</span>
+                                                            <span class="value">${passThreshold}%</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="label">Completed At</span>
+                                                            <span class="value">${completedDate}</span>
+                                                        </div>
+                                                        ${startedDate ? `
+                                                        <div class="detail-item">
+                                                            <span class="label">Started At</span>
+                                                            <span class="value">${startedDate}</span>
+                                                        </div>` : ''}
+                                                    </div>
+                                                    ${questionsHtml}
                                                 </div>
                                             </div>
-                                            <div class="attempt-body hidden">
-                                                <div class="attempt-details-grid">
-                                                    <div class="detail-item">
-                                                        <span class="label">Attempt ID</span>
-                                                        <span class="value">#${attempt.id}</span>
-                                                    </div>
-                                                    <div class="detail-item">
-                                                        <span class="label">Status</span>
-                                                        <span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">
-                                                            ${passed ? 'PASSED' : 'FAILED'}
-                                                        </span>
-                                                    </div>
-                                                    <div class="detail-item">
-                                                        <span class="label">Pass Mark</span>
-                                                        <span class="value">${passThreshold}%</span>
-                                                    </div>
-                                                    <div class="detail-item">
-                                                        <span class="label">Completed At</span>
-                                                        <span class="value">${completedDate}</span>
-                                                    </div>
-                                                    ${startedDate ? `
-                                                    <div class="detail-item">
-                                                        <span class="label">Started At</span>
-                                                        <span class="value">${startedDate}</span>
-                                                    </div>` : ''}
-                                                </div>
-                                                ${questionsHtml}
-                                            </div>
-                                        </div>
-                                    `;
+                                        `;
         }
 
         // FETCH CANDIDATE'S OWN ATTEMPTS
@@ -2735,6 +2781,81 @@
             }
         }
 
+        // MY PROFILE — view & edit current user's own details (name)
+        async function showProfileView() {
+            stopQuizTimer();
+            clearAlert();
+            hideAllSections();
+            profileSection.classList.remove('hidden');
+
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const fullNameInput = document.getElementById('profileFullName');
+            const emailInput = document.getElementById('profileEmail');
+
+            // Show cached values immediately, then refresh from the server.
+            fullNameInput.value = user.fullName || '';
+            emailInput.value = user.email || '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Auth/profile`, {
+                    headers: authHeaders()
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    fullNameInput.value = data.fullName || fullNameInput.value;
+                    emailInput.value = data.email || emailInput.value;
+                }
+                // If the endpoint isn't reachable, the cached localStorage values above remain shown.
+            } catch (err) {
+                // Silently fall back to cached values.
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAlert();
+
+            const fullName = document.getElementById('profileFullName').value.trim();
+            if (!fullName) {
+                showAlert('Full name cannot be empty.');
+                return;
+            }
+
+            const btnSave = document.getElementById('btnSaveProfile');
+            btnSave.disabled = true;
+            btnSave.textContent = 'Saving...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...authHeaders()
+                    },
+                    body: JSON.stringify({ fullName })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    const user = JSON.parse(localStorage.getItem('user') || '{}');
+                    user.fullName = data.fullName || fullName;
+                    localStorage.setItem('user', JSON.stringify(user));
+
+                    showAlert('Profile updated successfully.', false);
+                    showDashboard();
+                } else {
+                    showAlert(data.message || `Failed to update profile. (HTTP ${response.status})`);
+                }
+            } catch (err) {
+                showAlert('Error connecting to the server.');
+            } finally {
+                btnSave.disabled = false;
+                btnSave.textContent = 'Save Changes';
+            }
+        });
+
         // LOAD ALL USERS (Admin Only)
         async function loadAdminUsers() {
             stopQuizTimer();
@@ -2772,15 +2893,15 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                <div>
-                                                    <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(user.fullName || user.userName)}</strong>
-                                                    <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(user.email)}</p>
-                                                </div>
-                                                <div class="quiz-actions">
-                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="viewUserAttempts('${user.id}', '${escapeHtml(user.fullName || user.email)}')">View Details</button>
-                                                    <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
-                                                </div>
-                                            `;
+                                                    <div>
+                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(user.fullName || user.userName)}</strong>
+                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(user.email)}</p>
+                                                    </div>
+                                                    <div class="quiz-actions">
+                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="viewUserAttempts('${user.id}', '${escapeHtml(user.fullName || user.email)}')">View Details</button>
+                                                        <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
+                                                    </div>
+                                                `;
                     usersList.appendChild(item);
                 });
 
@@ -2872,35 +2993,37 @@
                     const passThreshold = item.passingPercentage != null ? item.passingPercentage : 50;
                     const passed = item.percentage >= passThreshold;
                     const completedDate = item.completedAt ? new Date(item.completedAt).toLocaleString() : 'N/A';
+                    const guestDisplayName = escapeHtml(item.guestName || 'Guest');
 
                     const card = document.createElement('div');
                     card.className = 'attempt-card';
                     card.innerHTML = `
-                                                <div class="attempt-header" onclick="toggleAttemptCard(this, (body) => loadGuestAttemptBreakdown(${item.id}, body))">
-                                                    <div class="attempt-header-main">
-                                                        <span class="chevron">▶</span>
-                                                        <div>
-                                                            <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(item.quizTitle || 'Quiz')}</strong>
-                                                            <span style="font-size:12.5px; color:var(--ink-soft);">Guest: ${escapeHtml(item.guestName || 'Guest')} — ${completedDate}</span>
+                                                    <div class="attempt-header" onclick="toggleAttemptCard(this, (body) => loadGuestAttemptBreakdown(${item.id}, body))">
+                                                        <div class="attempt-header-main">
+                                                            <span class="chevron">▶</span>
+                                                            <div>
+                                                                <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(item.quizTitle || 'Quiz')}</strong>
+                                                                <span style="font-size:12.5px; color:var(--ink-soft);">Guest: ${guestDisplayName} — ${completedDate}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="stamp ${passed ? 'pass' : 'fail'}">
+                                                            <span class="stamp-pct">${item.percentage}%</span>
+                                                            <span class="stamp-frac">${item.score}/${item.totalQuestions}</span>
                                                         </div>
                                                     </div>
-                                                    <div class="stamp ${passed ? 'pass' : 'fail'}">
-                                                        <span class="stamp-pct">${item.percentage}%</span>
-                                                        <span class="stamp-frac">${item.score}/${item.totalQuestions}</span>
+                                                    <div class="attempt-body hidden">
+                                                        <div class="attempt-details-grid">
+                                                            <div class="detail-item"><span class="label">Attempt ID</span><span class="value">#${item.id}</span></div>
+                                                            <div class="detail-item"><span class="label">Guest Name</span><span class="value">${guestDisplayName}</span></div>
+                                                            <div class="detail-item"><span class="label">Status</span><span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">${passed ? 'PASSED' : 'FAILED'}</span></div>
+                                                            <div class="detail-item"><span class="label">Pass Mark</span><span class="value">${passThreshold}%</span></div>
+                                                            <div class="detail-item"><span class="label">Completed At</span><span class="value">${completedDate}</span></div>
+                                                        </div>
+                                                        <div class="guest-breakdown-slot">
+                                                            <p class="empty-note">Loading breakdown…</p>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div class="attempt-body hidden">
-                                                    <div class="attempt-details-grid">
-                                                        <div class="detail-item"><span class="label">Attempt ID</span><span class="value">#${item.id}</span></div>
-                                                        <div class="detail-item"><span class="label">Status</span><span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">${passed ? 'PASSED' : 'FAILED'}</span></div>
-                                                        <div class="detail-item"><span class="label">Pass Mark</span><span class="value">${passThreshold}%</span></div>
-                                                        <div class="detail-item"><span class="label">Completed At</span><span class="value">${completedDate}</span></div>
-                                                    </div>
-                                                    <div class="guest-breakdown-slot">
-                                                        <p class="empty-note">Loading breakdown…</p>
-                                                    </div>
-                                                </div>
-                                            `;
+                                                `;
                     list.appendChild(card);
                 });
             } catch (err) {

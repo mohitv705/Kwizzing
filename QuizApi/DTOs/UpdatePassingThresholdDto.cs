@@ -1,4 +1,4 @@
-﻿namespace QuizApi.Controllers
+﻿namespace QuizApi.DTOs
 {
     public class UpdatePassingThresholdDto
     {

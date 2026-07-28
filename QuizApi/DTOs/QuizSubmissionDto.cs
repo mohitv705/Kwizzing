@@ -12,7 +12,7 @@ public class QuizSubmissionDto
     public Dictionary<int, int> Answers { get; set; } = new();
 
     public DateTime StartedAt { get; set; } // Sent when the user starts the quiz
-    public string? GuestName { get; internal set; }
+    public string? GuestName { get; set; }
 }
 
 public class QuizResultDto

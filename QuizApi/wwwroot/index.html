@@ -10,23 +10,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --paper-bg: #f4f1e8;
-            --paper-lines: #cfdcef;
-            --card: #fffdf8;
-            --ink: #23262f;
-            --ink-soft: #6b7080;
-            --rule: #e2dcc9;
-            --margin-red: #b6402f;
-            --margin-red-soft: #f3ddd8;
-            --stamp-green: #2e6f52;
-            --stamp-green-soft: #dcede4;
-            --gold: #b3820f;
-            --gold-soft: #f3e6c1;
-            --ballpoint: #2c3f77;
-            --ballpoint-dark: #202f5c;
-            --font-display: 'Source Serif 4', Georgia, serif;
-            --font-body: 'Inter', 'Segoe UI', Tahoma, sans-serif;
-            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #eef2ff;
+            --success: #16a34a;
+            --success-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --warning: #d97706;
+            --warning-soft: #fff7ed;
+            --text: #0f172a;
+            --text-soft: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+            --shadow: 0 10px 25px rgba(15,23,42,.08);
+            --shadow-lg: 0 25px 50px rgba(15,23,42,.12);
+            --radius-sm: 10px;
+            --radius: 16px;
+            --radius-lg: 22px;
+            --font-body: Inter, system-ui, Segoe UI, sans-serif;
+            --font-display: Inter, system-ui, sans-serif;
+            --font-mono: JetBrains Mono, monospace;
         }
 
         * {
@@ -41,12 +48,10 @@
 
         body {
             font-family: var(--font-body);
-            color: var(--ink);
+            background: linear-gradient( 180deg, #f8fbff 0%, #f4f7fb 100% );
+            color: var(--text);
             min-height: 100vh;
-            padding: 40px 20px;
-            background-color: var(--paper-bg);
-            background-image: repeating-linear-gradient( to bottom, transparent 0px, transparent 31px, var(--paper-lines) 31px, var(--paper-lines) 32px );
-            background-attachment: fixed;
+            padding: 48px;
             display: flex;
             justify-content: center;
             overflow-x: hidden;
@@ -54,69 +59,54 @@
 
         .page-wrap {
             width: 100%;
-            max-width: 760px;
-            overflow-wrap: break-word;
+            max-width: 1440px;
+            margin: auto;
         }
 
         .brand-row {
             display: flex;
-            align-items: baseline;
             justify-content: space-between;
-            margin-bottom: 14px;
+            align-items: center;
+            margin-bottom: 22px;
             padding: 0 6px;
         }
 
         .brand-mark {
             font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 19px;
+            font-weight: 800;
+            font-size: 32px;
             letter-spacing: 0.01em;
-            color: var(--ink);
+            color: var(--text);
         }
 
             .brand-mark span {
-                color: var(--margin-red);
+                color: var(--primary);
             }
+
+        .brand-subtitle {
+            margin-top: 8px;
+            font-size: 14px;
+            color: var(--text-soft);
+        }
 
         .brand-tag {
             font-family: var(--font-mono);
             font-size: 11px;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             letter-spacing: 0.04em;
         }
 
         .container {
             position: relative;
-            width: 100%;
-            background: var(--card);
-            border-radius: 4px;
-            box-shadow: 0 1px 2px rgba(35,38,47,0.06), 0 18px 40px -20px rgba(35,38,47,0.28);
-            padding: 34px 34px 30px 62px;
-            border: 1px solid var(--rule);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
         }
 
-            .container::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 38px;
-                width: 1px;
-                background: var(--margin-red);
-                opacity: 0.55;
-            }
 
-            .container::after {
-                content: "";
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 0;
-                width: 14px;
-                background-image: radial-gradient(circle, var(--paper-bg) 3.5px, transparent 3.6px);
-                background-size: 14px 30px;
-                background-position: 3px 14px;
-            }
 
         .hidden {
             display: none !important;
@@ -139,72 +129,79 @@
         }
 
         h2 {
-            font-family: var(--font-display);
-            font-weight: 600;
-            margin-bottom: 18px;
-            font-size: 23px;
-            color: var(--ink);
-            letter-spacing: -0.01em;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+            margin-bottom: 24px;
+            color: var(--text);
         }
 
         h3 {
-            font-family: var(--font-display);
+            font-size: 20px;
             font-weight: 600;
-            font-size: 16px;
-            color: var(--ink);
+            margin-bottom: 12px;
+            color: var(--text);
         }
 
         .alert {
-            padding: 12px 16px;
-            border-radius: 4px;
-            margin-bottom: 18px;
-            font-size: 13.5px;
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            font-size: 14px;
             font-weight: 500;
-            border-left: 3px solid transparent;
+            border: none;
         }
 
         .alert-danger {
-            background-color: var(--margin-red-soft);
-            color: var(--margin-red);
-            border-left-color: var(--margin-red);
+            background: #fef2f2;
+            color: #991b1b;
         }
 
         .alert-success {
-            background-color: var(--stamp-green-soft);
-            color: var(--stamp-green);
-            border-left-color: var(--stamp-green);
+            background: #ecfdf5;
+            color: #166534;
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 22px;
         }
 
         label {
             display: block;
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--ink-soft);
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: var(--text-soft);
+            text-transform: none;
+            letter-spacing: 0;
         }
 
-        input, select, textarea {
+        input,
+        select,
+        textarea {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--rule);
-            border-radius: 4px;
-            font-size: 14.5px;
-            font-family: var(--font-body);
-            outline: none;
-            background: #fffef9;
-            color: var(--ink);
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            font-size: 15px;
+            transition: .25s;
+            font-family: inherit;
+            color: var(--text);
         }
 
-            input:focus, select:focus, textarea:focus {
-                border-color: var(--ballpoint);
-                box-shadow: 0 0 0 3px rgba(44, 63, 119, 0.14);
+
+
+            input:focus,
+            select:focus,
+            textarea:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 4px rgba(79,70,229,.12);
             }
+
+
+
 
             input::placeholder, textarea::placeholder {
                 color: #a3a8b8;
@@ -226,90 +223,91 @@
             padding: 6px 10px;
             font-size: 11px;
             background: transparent;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             font-weight: 600;
         }
 
             .toggle-pw:hover {
-                background: var(--paper-bg);
-                color: var(--ink);
+                background: var(--surface-2);
+                color: var(--text);
             }
 
         button {
-            cursor: pointer;
             border: none;
-            border-radius: 4px;
-            padding: 11px 18px;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 13px 22px;
+            font-size: 14px;
             font-weight: 600;
-            font-size: 13.5px;
-            font-family: var(--font-body);
-            background-color: var(--ballpoint);
-            color: #ffffff;
-            transition: background-color 0.15s ease, transform 0.1s ease;
-            letter-spacing: 0.01em;
+            transition: .25s;
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
         }
 
             button:hover {
-                background-color: var(--ballpoint-dark);
+                background: var(--primary-dark);
+                transform: translateY(-1px);
             }
 
             button:active {
-                transform: translateY(1px);
+                transform: scale(.98);
             }
 
             button:disabled {
                 opacity: 0.55;
                 cursor: not-allowed;
+                filter: grayscale(.1);
             }
 
                 button:disabled:hover {
-                    background-color: var(--ballpoint);
+                    background: var(--primary);
+                    transform: none;
                 }
 
         .btn-secondary {
-            background-color: #4b5160;
+            background: #334155;
         }
 
             .btn-secondary:hover {
-                background-color: #363b47;
+                background-color: #1e293b;
             }
 
         .btn-success {
-            background-color: var(--stamp-green);
+            background: var(--success);
         }
 
             .btn-success:hover {
-                background-color: #235642;
+                background-color: #15803d;
             }
 
         .btn-danger {
-            background-color: var(--margin-red);
+            background: var(--danger);
         }
 
             .btn-danger:hover {
-                background-color: #8f3226;
+                background-color: #b91c1c;
             }
 
         .btn-ghost {
-            background: transparent;
-            color: var(--ink-soft);
-            border: 1px solid var(--rule);
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
         }
 
             .btn-ghost:hover {
-                background: var(--paper-bg);
-                color: var(--ink);
+                background: #f8fafc;
             }
 
         .user-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--paper-bg);
+            background: var(--surface-2);
             padding: 14px 18px;
             border-radius: 6px;
             margin-bottom: 18px;
-            border: 1px solid var(--rule);
+            border: 1px solid var(--border);
             flex-wrap: wrap;
             gap: 12px;
         }
@@ -324,7 +322,7 @@
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: var(--ballpoint);
+            background: var(--primary);
             color: #fff;
             display: flex;
             align-items: center;
@@ -339,12 +337,12 @@
             font-family: var(--font-display);
             font-weight: 600;
             font-size: 16px;
-            color: var(--ink);
+            color: var(--text);
         }
 
         #userRoles {
             font-size: 11.5px;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             font-family: var(--font-mono);
         }
 
@@ -352,21 +350,21 @@
             display: flex;
             gap: 8px;
             margin-bottom: 22px;
-            border-bottom: 1px solid var(--rule);
+            border-bottom: 1px solid var(--border);
             padding-bottom: 18px;
             flex-wrap: wrap;
         }
 
         .quiz-card {
-            border: 1px solid var(--rule);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 16px 18px;
             margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--card);
-            border-left: 3px solid var(--gold);
+            background: var(--surface);
+            border-left: 3px solid var(--warning);
             gap: 12px;
             transition: box-shadow 0.15s ease;
         }
@@ -383,12 +381,12 @@
         }
 
         .attempt-card {
-            border: 1px solid var(--rule);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 0;
             margin-bottom: 16px;
-            background: var(--card);
-            border-left: 4px solid var(--ballpoint);
+            background: var(--surface);
+            border-left: 4px solid var(--primary);
             overflow: hidden;
         }
 
@@ -418,7 +416,7 @@
         .chevron {
             font-family: var(--font-mono);
             font-size: 13px;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             flex-shrink: 0;
             margin-top: 3px;
             transition: transform 0.18s ease;
@@ -431,17 +429,17 @@
 
         .attempt-body {
             padding: 0 18px 18px;
-            border-top: 1px dashed var(--rule);
+            border-top: 1px dashed var(--border);
         }
 
         .attempt-details-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 10px;
-            background: var(--paper-bg);
+            background: var(--surface-2);
             padding: 12px;
             border-radius: 4px;
-            border: 1px solid var(--rule);
+            border: 1px solid var(--border);
             margin-top: 14px;
         }
 
@@ -454,19 +452,19 @@
                 font-family: var(--font-mono);
                 font-size: 10px;
                 text-transform: uppercase;
-                color: var(--ink-soft);
+                color: var(--text-soft);
             }
 
             .detail-item .value {
                 font-weight: 600;
                 font-size: 13.5px;
-                color: var(--ink);
+                color: var(--text);
             }
 
         /* Detailed Question Breakdown */
         .attempt-questions-breakdown {
             margin-top: 18px;
-            border-top: 1px dashed var(--rule);
+            border-top: 1px dashed var(--border);
             padding-top: 14px;
         }
 
@@ -475,12 +473,12 @@
             font-size: 15px;
             font-weight: 600;
             margin-bottom: 12px;
-            color: var(--ink);
+            color: var(--text);
         }
 
         .q-review-card {
             background: #fcfbfa;
-            border: 1px solid var(--rule);
+            border: 1px solid var(--border);
             border-radius: 4px;
             padding: 12px 14px;
             margin-bottom: 10px;
@@ -491,7 +489,7 @@
             font-family: var(--font-display);
             font-weight: 600;
             margin-bottom: 8px;
-            color: var(--ink);
+            color: var(--text);
             font-size: 14px;
         }
 
@@ -508,7 +506,7 @@
             font-family: var(--font-mono);
             font-size: 10.5px;
             text-transform: uppercase;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             width: 120px;
             flex-shrink: 0;
         }
@@ -522,24 +520,24 @@
         }
 
             .ans-val.correct {
-                background-color: var(--stamp-green-soft);
-                color: var(--stamp-green);
+                background-color: var(--success-soft);
+                color: var(--success);
             }
 
             .ans-val.incorrect {
-                background-color: var(--margin-red-soft);
-                color: var(--margin-red);
+                background-color: var(--danger-soft);
+                color: var(--danger);
             }
 
             .ans-val.target-correct {
-                background-color: var(--gold-soft);
-                color: var(--gold);
+                background-color: var(--warning-soft);
+                color: var(--warning);
             }
 
         .badge {
             display: inline-block;
-            background-color: var(--gold-soft);
-            color: var(--gold);
+            background-color: var(--warning-soft);
+            color: var(--warning);
             padding: 2px 9px;
             border-radius: 10px;
             font-size: 10.5px;
@@ -551,8 +549,8 @@
         }
 
         .question-block {
-            background-color: var(--paper-bg);
-            border: 1px solid var(--rule);
+            background-color: var(--surface-2);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 16px 16px 14px;
             margin-bottom: 12px;
@@ -583,14 +581,14 @@
             height: 26px;
             min-width: 26px;
             border-radius: 50%;
-            border: 1.5px solid var(--ink-soft);
+            border: 1.5px solid var(--text-soft);
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: var(--font-mono);
             font-size: 11px;
             font-weight: 700;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             cursor: pointer;
             background: #fffef9;
             transition: all 0.12s ease;
@@ -602,8 +600,8 @@
 
         .option-row input[type="radio"]:checked + .bubble,
         .option-row input[type="radio"]:checked ~ .bubble {
-            background: var(--ballpoint);
-            border-color: var(--ballpoint);
+            background: var(--primary);
+            border-color: var(--primary);
             color: #fff;
         }
 
@@ -640,22 +638,22 @@
         }
 
         .option-row.correct-answer .option-label {
-            background: var(--stamp-green-soft);
+            background: var(--success-soft);
         }
 
         .option-row.correct-answer .bubble {
-            background: var(--stamp-green);
-            border-color: var(--stamp-green);
+            background: var(--success);
+            border-color: var(--success);
             color: #fff;
         }
 
         .option-row.wrong-answer .option-label {
-            background: var(--margin-red-soft);
+            background: var(--danger-soft);
         }
 
         .option-row.wrong-answer .bubble {
-            background: var(--margin-red);
-            border-color: var(--margin-red);
+            background: var(--danger);
+            border-color: var(--danger);
             color: #fff;
         }
 
@@ -668,13 +666,13 @@
         }
 
             .feedback-banner.correct {
-                background: var(--stamp-green-soft);
-                color: var(--stamp-green);
+                background: var(--success-soft);
+                color: var(--success);
             }
 
             .feedback-banner.incorrect {
-                background: var(--margin-red-soft);
-                color: var(--margin-red);
+                background: var(--danger-soft);
+                color: var(--danger);
             }
 
         .timer-pill {
@@ -691,13 +689,13 @@
         }
 
             .timer-pill.timed {
-                background: var(--gold-soft);
-                color: var(--gold);
+                background: var(--warning-soft);
+                color: var(--warning);
             }
 
             .timer-pill.untimed {
-                background: var(--stamp-green-soft);
-                color: var(--stamp-green);
+                background: var(--success-soft);
+                color: var(--success);
             }
 
             .timer-pill.warning {
@@ -706,8 +704,8 @@
             }
 
             .timer-pill.danger {
-                background: var(--margin-red-soft);
-                color: var(--margin-red);
+                background: var(--danger-soft);
+                color: var(--danger);
                 animation: pulse 1s infinite alternate;
             }
 
@@ -750,27 +748,27 @@
             }
 
             .stamp.pass {
-                color: var(--stamp-green);
+                color: var(--success);
             }
 
             .stamp.fail {
-                color: var(--margin-red);
+                color: var(--danger);
             }
 
         .empty-note {
             font-family: var(--font-body);
-            color: var(--ink-soft);
+            color: var(--text-soft);
             font-size: 13.5px;
             text-align: center;
             padding: 30px 10px;
-            border: 1px dashed var(--rule);
+            border: 1px dashed var(--border);
             border-radius: 6px;
-            background: var(--paper-bg);
+            background: var(--surface-2);
         }
 
         .progress-track {
             height: 5px;
-            background: var(--rule);
+            background: var(--border);
             border-radius: 4px;
             overflow: hidden;
             margin-bottom: 18px;
@@ -779,14 +777,14 @@
         .progress-fill {
             height: 100%;
             width: 0%;
-            background: var(--ballpoint);
+            background: var(--primary);
             transition: width 0.25s ease;
         }
 
         .progress-label {
             font-family: var(--font-mono);
             font-size: 11px;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             margin-bottom: 6px;
             display: block;
         }
@@ -821,8 +819,8 @@
         }
 
         .modal-card {
-            background: var(--card);
-            border: 1px solid var(--rule);
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 6px;
             width: 100%;
             max-width: 580px;
@@ -836,13 +834,13 @@
         .import-tabs {
             display: flex;
             gap: 8px;
-            border-bottom: 1px solid var(--rule);
+            border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
         }
 
         .tab-btn {
             background: transparent;
-            color: var(--ink-soft);
+            color: var(--text-soft);
             border: 1px solid transparent;
             padding: 6px 14px;
             font-size: 12.5px;
@@ -850,9 +848,9 @@
         }
 
             .tab-btn.active {
-                background: var(--paper-bg);
-                color: var(--ballpoint);
-                border-color: var(--rule);
+                background: var(--surface-2);
+                color: var(--primary);
+                border-color: var(--border);
                 border-radius: 4px;
                 font-weight: 700;
             }
@@ -1070,21 +1068,962 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* =====================================================
+           PASS 2 — Modern SaaS Authentication
+        ===================================================== */
+        body:has(#loginSection:not(.hidden)),
+        body:has(#registerSection:not(.hidden)) {
+            background: radial-gradient(circle at 15% 10%, #eef1ff 0%, transparent 45%), radial-gradient(circle at 85% 90%, #eefcf5 0%, transparent 45%), linear-gradient(180deg, #f8fbff 0%, #f2f5fb 100%);
+        }
+
+        .container:has(> #loginSection:not(.hidden)),
+        .container:has(> #registerSection:not(.hidden)) {
+            max-width: 460px;
+            margin: 48px auto;
+            padding: 0;
+            border-radius: 26px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+            .container:has(> #loginSection:not(.hidden)) #loginSection,
+            .container:has(> #registerSection:not(.hidden)) #registerSection {
+                padding: 40px 40px 34px;
+            }
+
+        .auth-brand {
+            display: none;
+        }
+
+        .container:has(> #loginSection:not(.hidden)) .auth-brand,
+        .container:has(> #registerSection:not(.hidden)) .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 26px 40px;
+            background: linear-gradient(135deg, var(--primary), #6366f1 65%, #818cf8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-brand::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 90% -20%, rgba(255,255,255,.35), transparent 55%);
+        }
+
+        .auth-brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.16);
+            border: 1px solid rgba(255,255,255,.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 19px;
+            color: #fff;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-brand-text {
+            position: relative;
+            z-index: 1;
+        }
+
+            .auth-brand-text strong {
+                display: block;
+                color: #fff;
+                font-family: var(--font-display);
+                font-weight: 800;
+                font-size: 19px;
+                letter-spacing: -.01em;
+            }
+
+            .auth-brand-text span {
+                display: block;
+                color: rgba(255,255,255,.85);
+                font-size: 12px;
+                font-weight: 500;
+                margin-top: 1px;
+            }
+
+        #loginSection,
+        #registerSection {
+            animation: fadeSlide .35s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .auth-subtitle {
+            margin-top: -8px;
+            margin-bottom: 30px;
+            color: var(--text-soft);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-soft);
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+            .toggle-pw:hover {
+                background: #f1f5f9;
+                color: var(--primary);
+            }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            a:hover {
+                color: var(--primary-dark);
+            }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 28px 0;
+        }
+
+            .auth-divider::before,
+            .auth-divider::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: var(--border);
+            }
+
+            .auth-divider span {
+                padding: 0 18px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: .12em;
+                color: var(--text-soft);
+            }
+
+        #guestBtn {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+            #guestBtn:hover {
+                background: #f8fafc;
+                border-color: var(--primary);
+                color: var(--primary);
+            }
+
+        #loginForm,
+        #registerForm {
+            margin-top: 10px;
+        }
+
+        .password-field {
+            margin-bottom: 4px;
+        }
+
+        ::placeholder {
+            color: #94a3b8;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-soft);
+        }
+
+        @media (max-width: 640px) {
+            .container:has(> #loginSection:not(.hidden)),
+            .container:has(> #registerSection:not(.hidden)) {
+                margin: 20px auto;
+                border-radius: 20px;
+            }
+
+                .container:has(> #loginSection:not(.hidden)) #loginSection,
+                .container:has(> #registerSection:not(.hidden)) #registerSection {
+                    padding: 30px 24px 26px;
+                }
+
+            .auth-brand {
+                padding: 22px 24px;
+            }
+        }
+
+        /* =====================================================
+           PASS 3 — Dashboard Redesign
+        ===================================================== */
+        .user-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 28px;
+            margin-bottom: 28px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow-sm);
+            gap: 20px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 16px;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+            background: rgba(255,255,255,.92);
+        }
+
+        .avatar-line {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            box-shadow: 0 10px 25px rgba(79,70,229,.22);
+            flex-shrink: 0;
+        }
+
+        #userFullName {
+            display: block;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        #userRoles {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 34px;
+            padding-bottom: 0;
+            border: none;
+        }
+
+            .nav-buttons button {
+                background: white;
+                border: 1px solid var(--border);
+                color: var(--text);
+                flex: 1;
+                min-width: 170px;
+                height: 48px;
+                box-shadow: none;
+            }
+
+                .nav-buttons button:hover {
+                    border-color: var(--primary);
+                    background: var(--primary-light);
+                    color: var(--primary);
+                }
+
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+        }
+
+            .section-header-row h2 {
+                margin: 0;
+                font-size: 28px;
+            }
+
+        .dashboard-filter {
+            width: 260px;
+            margin-bottom: 0;
+        }
+
+        .quiz-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            margin-bottom: 18px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: .25s;
+            gap: 20px;
+        }
+
+            .quiz-card:hover {
+                transform: translateY(-4px);
+                box-shadow: var(--shadow);
+                border-color: var(--primary-light);
+            }
+
+            .quiz-card h3 {
+                margin-bottom: 8px;
+                font-size: 22px;
+                font-weight: 700;
+            }
+
+            .quiz-card p {
+                color: var(--text-soft);
+                line-height: 1.6;
+                margin-top: 8px;
+            }
+
+        .quiz-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .quiz-actions button {
+                min-width: 110px;
+            }
+
+        .empty-note {
+            padding: 70px 40px;
+            border: 2px dashed var(--border);
+            border-radius: 22px;
+            background: white;
+            text-align: center;
+            font-size: 16px;
+            color: var(--text-soft);
+        }
+
+        .saas-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        section:not(.hidden) {
+            animation: dashboardFade .3s ease;
+        }
+
+        @keyframes dashboardFade {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .logout-btn {
+            min-width: 120px;
+        }
+
+        .dashboard-panel {
+            padding: 30px;
+            border-radius: 22px;
+            background: white;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 900px) {
+            .nav-buttons {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+        }
+
+        /* =====================================================
+           PASS 4 — Quiz Experience
+        ===================================================== */
+        .question-block {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: .25s;
+        }
+
+            .question-block:hover {
+                box-shadow: var(--shadow);
+            }
+
+            .question-block > .form-group .q-text {
+                font-size: 26px;
+                font-weight: 700;
+                line-height: 1.45;
+                color: var(--text);
+                margin-bottom: 28px;
+                display: block;
+            }
+
+        .option-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+            margin-top: 0;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: white;
+            transition: .2s;
+            cursor: pointer;
+            gap: 18px;
+        }
+
+            .option-row:hover {
+                border-color: var(--primary);
+                background: var(--primary-light);
+                transform: translateY(-2px);
+            }
+
+        .bubble {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            background: white;
+            color: var(--text-soft);
+            transition: .25s;
+        }
+
+        .option-row input[type="radio"]:checked + .bubble,
+        .option-row input[type="radio"]:checked ~ .bubble {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .option-text {
+            font-size: 17px;
+            font-weight: 500;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        .opt-text {
+            flex: 1;
+        }
+
+        .option-row:has(input:checked) {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .option-row.correct-answer {
+            background: var(--success-soft);
+            border-color: #22c55e;
+        }
+
+            .option-row.correct-answer .bubble {
+                background: #16a34a;
+                border-color: #16a34a;
+                color: white;
+            }
+
+        .option-row.wrong-answer {
+            background: var(--danger-soft);
+            border-color: #ef4444;
+        }
+
+            .option-row.wrong-answer .bubble {
+                background: #dc2626;
+                border-color: #dc2626;
+                color: white;
+            }
+
+        .feedback-banner {
+            margin-top: 24px;
+            padding: 18px 22px;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            animation: fadeBanner .25s;
+        }
+
+        @keyframes fadeBanner {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .progress-track {
+            height: 12px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), #6366f1);
+            transition: width .35s ease;
+        }
+
+        .progress-label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-soft);
+        }
+
+        .timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 700;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+            .timer-pill.warning {
+                background: var(--warning-soft);
+                color: #d97706;
+            }
+
+            .timer-pill.danger {
+                background: var(--danger-soft);
+                color: #dc2626;
+                animation: pulseTimer .9s infinite alternate;
+            }
+
+        @keyframes pulseTimer {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.06);
+            }
+        }
+
+        .quiz-next-btn {
+            height: 56px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .quiz-description {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-soft);
+            margin-bottom: 26px;
+            max-width: 850px;
+        }
+
+        .quiz-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .action-buttons-group {
+            display: flex;
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 760px) {
+            .action-buttons-group {
+                flex-direction: column;
+            }
+
+            .quiz-next-btn {
+                width: 100%;
+            }
+        }
+
+        /* =====================================================
+           PASS 5 — Admin & Management UI
+        ===================================================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            padding: 18px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--text-soft);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-wrapper {
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-card {
+            background: white;
+            padding: 28px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .badge-success {
+            background: var(--success-soft);
+            color: #15803d;
+        }
+
+        .badge-danger {
+            background: var(--danger-soft);
+            color: #b91c1c;
+        }
+
+        .badge-warning {
+            background: var(--warning-soft);
+            color: #b45309;
+        }
+
+        .badge-primary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+            .admin-form .full-width {
+                grid-column: 1 / -1;
+            }
+
+        .loading-card {
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 4px solid #e2e8f0;
+            border-top-color: var(--primary);
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =====================================================
+           PASS 6 — Final Polish & UX
+        ===================================================== */
+        .modal-overlay {
+            background: rgba(15,23,42,.55);
+            backdrop-filter: blur(10px);
+            animation: modalFade .18s ease;
+        }
+
+        .modal-card {
+            border-radius: 26px;
+            padding: 34px;
+            box-shadow: 0 30px 80px rgba(15,23,42,.28);
+            border: 1px solid var(--border);
+            animation: modalUp .22s ease;
+        }
+
+        @keyframes modalFade {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes modalUp {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+            border: 3px solid #f1f5f9;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #94a3b8;
+            }
+
+        ::selection {
+            background: #c7d2fe;
+            color: #111827;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(79,70,229,.25);
+            outline-offset: 2px;
+        }
+
+        .hover-lift {
+            transition: transform .25s, box-shadow .25s;
+        }
+
+            .hover-lift:hover {
+                transform: translateY(-4px);
+                box-shadow: var(--shadow);
+            }
+
+        .page-section {
+            margin-bottom: 42px;
+        }
+
+            .page-section h2 {
+                margin-bottom: 22px;
+            }
+
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 34px 0;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-soft);
+        }
+
+        .clean-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .empty-icon {
+            width: 74px;
+            height: 74px;
+            border-radius: 22px;
+            background: #eef2ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: auto auto 22px;
+            font-size: 34px;
+            color: var(--primary);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4 {
+            letter-spacing: -.03em;
+            line-height: 1.2;
+        }
+
+        p {
+            line-height: 1.7;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .user-header {
+                padding: 18px;
+                position: static;
+            }
+
+            .question-block {
+                padding: 20px;
+            }
+
+            .quiz-card {
+                padding: 18px;
+            }
+
+            .modal-card {
+                padding: 22px;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="page-wrap">
         <div class="brand-row">
-            <span class="brand-mark">Kwizz<span>ing</span></span>
+            <div>
+                <div class="brand-mark">Kwizz<span>ing</span></div>
+               
+            </div>
         </div>
 
         <div class="container">
             <div id="alertBox" class="alert hidden"></div>
 
             <!-- LOGIN SECTION -->
+            <div class="auth-brand">
+                <div class="auth-brand-mark">K</div>
+                <div class="auth-brand-text">
+                    <strong>Kwizzing</strong>
+                    
+                </div>
+            </div>
             <section id="loginSection">
-                <h2>Sign in to continue</h2>
+                <h2>Welcome back</h2>
+                <p class="auth-subtitle">Sign in to access your quizzes and dashboard.</p>
                 <form id="loginForm">
                     <div class="form-group">
                         <label>Email</label>
@@ -1100,22 +2039,19 @@
                     <button type="submit" style="width:100%;">Sign In</button>
                 </form>
 
-                <p style="text-align:center; margin-top:16px; font-size:13px; color:var(--ink-soft);">
-                    Don't have an account? <a href="#" id="showRegisterLink" style="color:var(--ballpoint); font-weight:600; text-decoration:none;">Register</a>
+                <p class="auth-footer">
+                    Don't have an account? <a href="#" id="showRegisterLink">Register</a>
                 </p>
 
-                <div style="display:flex; align-items:center; gap:10px; margin:18px 0;">
-                    <div style="flex:1; height:1px; background:var(--rule);"></div>
-                    <span style="font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em;">or</span>
-                    <div style="flex:1; height:1px; background:var(--rule);"></div>
-                </div>
+                <div class="auth-divider"><span>or</span></div>
 
                 <button type="button" class="btn-ghost" id="guestBtn" style="width:100%;">Continue as Guest</button>
             </section>
 
             <!-- REGISTER SECTION -->
             <section id="registerSection" class="hidden">
-                <h2>Create an account</h2>
+                <h2>Create your account</h2>
+                <p class="auth-subtitle">Create an account to publish quizzes, track history and manage content.</p>
                 <form id="registerForm">
                     <div class="form-group">
                         <label>Full Name</label>
@@ -1147,8 +2083,8 @@
                     <button type="submit" style="width:100%;">Create Account</button>
                 </form>
 
-                <p style="text-align:center; margin-top:16px; font-size:13px; color:var(--ink-soft);">
-                    Already have an account? <a href="#" id="showLoginLink" style="color:var(--ballpoint); font-weight:600; text-decoration:none;">Sign In</a>
+                <p class="auth-footer">
+                    Already have an account? <a href="#" id="showLoginLink">Sign In</a>
                 </p>
             </section>
 
@@ -1158,26 +2094,26 @@
                     <div class="avatar-line">
                         <div class="avatar-badge" id="avatarBadge">U</div>
                         <div>
-                            <strong id="userFullName" style="font-size:16px;">User</strong><br>
-                            <span id="userRoles" style="font-size:12px;">Role: Guest</span>
+                            <strong id="userFullName">User</strong>
+                            <span id="userRoles">Role: Guest</span>
                         </div>
                     </div>
-                    <button class="btn-danger" onclick="logout()">Log Out</button>
+                    <button class="btn-danger logout-btn" onclick="logout()">Log Out</button>
                 </div>
 
                 <div class="nav-buttons">
-                    <button onclick="loadQuizzes()" style="flex: 1;">Browse Quizzes</button>
-                    <button id="btnManageCategoriesNav" class="btn-secondary hidden" onclick="showCategoriesView()" style="flex: 1;">Categories</button>
-                    <button id="btnManageUsersNav" class="btn-secondary hidden" onclick="loadAdminUsers()" style="flex: 1;">Manage Users</button>
-                    <button id="btnGuestAttemptsNav" class="btn-secondary hidden" onclick="loadGuestAttempts()" style="flex: 1;">Guest Attempts</button>
-                    <button id="btnMyHistoryNav" onclick="loadMyAttempts()" class="btn-secondary" style="flex: 1;">My History</button>
-                    <button id="btnProfileNav" onclick="showProfileView()" class="btn-secondary" style="flex: 1;">My Profile</button>
-                    <button id="btnCreateQuizNav" class="btn-success hidden" onclick="showCreateQuizView()" style="flex: 1;">+ Create Quiz</button>
+                    <button onclick="loadQuizzes()">Browse Quizzes</button>
+                    <button id="btnManageCategoriesNav" class="btn-secondary hidden" onclick="showCategoriesView()">Categories</button>
+                    <button id="btnManageUsersNav" class="btn-secondary hidden" onclick="loadAdminUsers()">Manage Users</button>
+                    <button id="btnGuestAttemptsNav" class="btn-secondary hidden" onclick="loadGuestAttempts()">Guest Attempts</button>
+                    <button id="btnMyHistoryNav" onclick="loadMyAttempts()" class="btn-secondary">My History</button>
+                    <button id="btnProfileNav" onclick="showProfileView()" class="btn-secondary">My Profile</button>
+                    <button id="btnCreateQuizNav" class="btn-success hidden" onclick="showCreateQuizView()">+ Create Quiz</button>
                 </div>
 
-                <div class="section-header-row" style="margin-bottom:14px;">
-                    <h2 style="margin-bottom:0;">Available Quizzes</h2>
-                    <div class="form-group" style="max-width:240px; margin-bottom:0;">
+                <div class="section-header-row">
+                    <h2>Available Quizzes</h2>
+                    <div class="dashboard-filter">
                         <select id="categoryFilterSelect" onchange="handleCategoryFilterChange()">
                             <option value="">All Categories</option>
                         </select>
@@ -1193,7 +2129,7 @@
                     <button class="btn-ghost" onclick="showDashboard()" style="width:auto; padding:8px 14px;">Back to Dashboard</button>
                 </div>
 
-                <form id="categoryForm" style="background:var(--paper-bg); border:1px solid var(--rule); padding:16px; border-radius:6px; margin-bottom:20px;">
+                <form id="categoryForm" class="admin-card" style="margin-bottom:24px;">
                     <h3 id="categoryFormTitle" style="margin-bottom:12px;">Create New Category</h3>
                     <div class="form-group">
                         <label>Category Name</label>
@@ -1203,7 +2139,7 @@
                         <label>Description</label>
                         <input type="text" id="categoryDesc" placeholder="Brief description of the category">
                     </div>
-                    <div class="action-buttons-group" style="display:flex; gap:8px;">
+                    <div class="action-buttons-group">
                         <button type="submit" class="btn-success" style="flex:1;" id="btnSaveCategory">Save Category</button>
                         <button type="button" class="btn-ghost hidden" id="btnCancelCategoryEdit" onclick="resetCategoryForm()" style="flex:1;">Cancel</button>
                     </div>
@@ -1274,7 +2210,7 @@
                         <button type="button" class="btn-secondary" style="flex:1;" onclick="openImportModal('new', 'this quiz')">Import JSON</button>
                     </div>
 
-                    <div class="action-buttons-group" style="display:flex; gap:10px;">
+                    <div class="action-buttons-group">
                         <button type="submit" class="btn-success" style="flex:1;">Save & Publish Quiz</button>
                         <button type="button" class="btn-ghost" onclick="showDashboard()" style="flex:1;">Cancel</button>
                     </div>
@@ -1287,14 +2223,14 @@
                     <h2 id="activeQuizTitle">Quiz Title</h2>
                     <span id="quizTimer" class="timer-pill timed"></span>
                 </div>
-                <p id="activeQuizDesc" style="color:var(--ink-soft); font-size:13.5px; margin-bottom:16px;"></p>
+                <p id="activeQuizDesc" class="quiz-description"></p>
 
                 <span class="progress-label" id="progressLabel">Question 1 of 0</span>
                 <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 
-                <div id="quizQuestionsContainer"></div>
-                <div class="action-buttons-group" style="display:flex; gap:10px; margin-top:16px;">
-                    <button type="button" id="btnNextQuestion" class="btn-success" style="flex:1;" onclick="goToNextQuestion()" disabled>Select an answer to continue</button>
+                <div id="quizQuestionsContainer" class="quiz-layout"></div>
+                <div class="action-buttons-group">
+                    <button type="button" id="btnNextQuestion" class="btn-success quiz-next-btn" style="flex:1;" onclick="goToNextQuestion()" disabled>Select an answer to continue</button>
                     <button type="button" class="btn-ghost" onclick="cancelQuizAttempt()" style="flex:1;">Cancel</button>
                 </div>
             </section>
@@ -1315,7 +2251,7 @@
                     <button class="btn-ghost" onclick="showDashboard()" style="width:auto; padding:8px 14px;">Back to Dashboard</button>
                 </div>
 
-                <form id="profileForm" style="background:var(--paper-bg); border:1px solid var(--rule); padding:16px; border-radius:6px; max-width:420px;">
+                <form id="profileForm" class="admin-card" style="max-width:460px;">
                     <div class="form-group">
                         <label>Full Name</label>
                         <input type="text" id="profileFullName" required placeholder="Your full name">
@@ -1324,7 +2260,7 @@
                         <label>Email</label>
                         <input type="email" id="profileEmail" disabled>
                     </div>
-                    <div class="action-buttons-group" style="display:flex; gap:8px;">
+                    <div class="action-buttons-group">
                         <button type="submit" class="btn-success" style="flex:1;" id="btnSaveProfile">Save Changes</button>
                         <button type="button" class="btn-ghost" style="flex:1;" onclick="showDashboard()">Cancel</button>
                     </div>
@@ -1451,6 +2387,11 @@
         let currentQuizAnswers = {};
         let currentQuizPassingPct = 50;
 
+        // Auto-advance: holds the pending "move to next question" timer so it can
+        // be cancelled if the user manually clicks Next/Finish before it fires.
+        let autoAdvanceTimeout = null;
+        const AUTO_ADVANCE_DELAY_MS = 2000;
+
         // Cached category list, refreshed whenever loadCategoryFilterDropdown() runs.
         // Used to populate the "Move to Category" modal without an extra fetch.
         let cachedCategories = [];
@@ -1504,6 +2445,41 @@
         function escapeHtml(str) {
             if (!str) return '';
             return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+        }
+
+        // Formats an ISO date string in Indian Standard Time (Asia/Kolkata),
+        // used everywhere a timestamp is shown to the user.
+        //
+        // The API (ASP.NET) often serializes DateTime values without any
+        // timezone indicator (no "Z" suffix, no +/-offset), e.g.
+        // "2026-07-26T10:30:00". Per .NET convention these are UTC values —
+        // but JavaScript's Date parser treats a string with no zone info as
+        // LOCAL time, not UTC. If we don't correct for that, applying a
+        // timeZone: 'Asia/Kolkata' formatter is a no-op whenever the browser
+        // itself is already running in IST (as it will be for most users
+        // here), since the wrong interpretation already "looks like" local
+        // time. So: if the string has no zone indicator, treat it as UTC by
+        // appending "Z" before parsing.
+        function formatIST(dateStr) {
+            if (!dateStr) return 'N/A';
+            let normalized = dateStr;
+            if (typeof normalized === 'string' &&
+                !/Z$/i.test(normalized) &&
+                !/[+-]\d{2}:?\d{2}$/.test(normalized)) {
+                normalized += 'Z';
+            }
+            const d = new Date(normalized);
+            if (isNaN(d.getTime())) return 'N/A';
+            const formatted = d.toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+            return `${formatted} IST`;
         }
 
         // Show/hide password text
@@ -1634,6 +2610,10 @@
 
         function cancelQuizAttempt() {
             stopQuizTimer();
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
             clearAlert();
             currentQuizId = null;
             currentQuizQuestions = [];
@@ -1886,27 +2866,27 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                    <div>
-                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(quiz.title)}</strong>
-                                                        ${quiz.categoryName ? `<span class="badge">${escapeHtml(quiz.categoryName)}</span>` : ''}
-                                                        <span class="badge" style="background-color: var(--stamp-green-soft); color: var(--stamp-green);">Pass: ${passPct}%</span>
-                                                        <span class="badge" style="background-color: var(--gold-soft); color: var(--gold);">${qCount} Question${qCount === 1 ? '' : 's'}</span>
-                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(quiz.description) || 'No description provided'}</p>
-                                                        <span class="timer-pill ${quiz.timeLimitInMinutes > 0 ? 'timed' : 'untimed'}" style="margin-top:6px;">
-                                                            ${quiz.timeLimitInMinutes > 0 ? `⏱ ${quiz.timeLimitInMinutes} MIN` : '∞ UNTIMED'}
-                                                        </span>
-                                                    </div>
-                                                    <div class="quiz-actions">
-                                                        <button style="width:auto; padding:9px 16px;" onclick="startQuiz(${quiz.id})">Start</button>
-                                                        ${canManage ? `
-                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="updatePassingThreshold(${quiz.id}, ${passPct})">Set Pass %</button>
-                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openMoveCategoryModal(${quiz.id}, ${quiz.categoryId})">Move Category</button>
-                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openImportModal(${quiz.id}, '${escapeHtml(quiz.title)}')">Import JSON</button>
-                                                            <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editQuiz(${quiz.id})">Edit</button>
-                                                            <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteQuiz(${quiz.id})">Delete</button>
-                                                        ` : ''}
-                                                    </div>
-                                                `;
+                                                            <div>
+                                                                <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(quiz.title)}</strong>
+                                                                ${quiz.categoryName ? `<span class="badge">${escapeHtml(quiz.categoryName)}</span>` : ''}
+                                                                <span class="badge" style="background-color: var(--success-soft); color: var(--success);">Pass: ${passPct}%</span>
+                                                                <span class="badge" style="background-color: var(--warning-soft); color: var(--warning);">${qCount} Question${qCount === 1 ? '' : 's'}</span>
+                                                                <p style="font-size:12.5px; color:var(--text-soft); margin-top:5px;">${escapeHtml(quiz.description) || 'No description provided'}</p>
+                                                                <span class="timer-pill ${quiz.timeLimitInMinutes > 0 ? 'timed' : 'untimed'}" style="margin-top:6px;">
+                                                                    ${quiz.timeLimitInMinutes > 0 ? `⏱ ${quiz.timeLimitInMinutes} MIN` : '∞ UNTIMED'}
+                                                                </span>
+                                                            </div>
+                                                            <div class="quiz-actions">
+                                                                <button style="width:auto; padding:9px 16px;" onclick="startQuiz(${quiz.id})">Start</button>
+                                                                ${canManage ? `
+                                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="updatePassingThreshold(${quiz.id}, ${passPct})">Set Pass %</button>
+                                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openMoveCategoryModal(${quiz.id}, ${quiz.categoryId})">Move Category</button>
+                                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="openImportModal(${quiz.id}, '${escapeHtml(quiz.title)}')">Import JSON</button>
+                                                                    <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editQuiz(${quiz.id})">Edit</button>
+                                                                    <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteQuiz(${quiz.id})">Delete</button>
+                                                                ` : ''}
+                                                            </div>
+                                                        `;
                     quizList.appendChild(item);
                 });
             } catch (err) {
@@ -2178,16 +3158,16 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                    <div>
-                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(c.name)}</strong>
-                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(c.description) || 'No description'}</p>
-                                                    </div>
-                                                    <div class="quiz-actions">
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="loadQuizzesForCategoryView(${c.id})">Browse Quizzes</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editCategory(${c.id}, '${escapeHtml(c.name)}', '${escapeHtml(c.description || '')}')">Edit</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteCategory(${c.id})">Delete</button>
-                                                    </div>
-                                                `;
+                                                            <div>
+                                                                <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(c.name)}</strong>
+                                                                <p style="font-size:12.5px; color:var(--text-soft); margin-top:5px;">${escapeHtml(c.description) || 'No description'}</p>
+                                                            </div>
+                                                            <div class="quiz-actions">
+                                                                <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="loadQuizzesForCategoryView(${c.id})">Browse Quizzes</button>
+                                                                <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="editCategory(${c.id}, '${escapeHtml(c.name)}', '${escapeHtml(c.description || '')}')">Edit</button>
+                                                                <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteCategory(${c.id})">Delete</button>
+                                                            </div>
+                                                        `;
                     list.appendChild(item);
                 });
             } catch (err) {
@@ -2373,25 +3353,25 @@
                 const letter = String.fromCharCode(65 + oIdx);
 
                 optionsHtml += `
-                                <div class="option-row">
-                                    <input type="radio" id="${radioId}" name="correct_${qIdx}" value="${oIdx}" ${isChecked ? 'checked' : ''}>
-                                    <label for="${radioId}" class="bubble" data-letter="${letter}" title="Mark as correct answer"></label>
-                                    <input type="text" class="opt-text" data-option-id="${optId}" placeholder="Option ${oIdx + 1}" value="${escapeHtml(optVal)}" required>
-                                </div>
-                            `;
+                                        <div class="option-row">
+                                            <input type="radio" id="${radioId}" name="correct_${qIdx}" value="${oIdx}" ${isChecked ? 'checked' : ''}>
+                                            <label for="${radioId}" class="bubble" data-letter="${letter}" title="Mark as correct answer"></label>
+                                            <input type="text" class="opt-text" data-option-id="${optId}" placeholder="Option ${oIdx + 1}" value="${escapeHtml(optVal)}" required>
+                                        </div>
+                                    `;
             }
 
             qDiv.innerHTML = `
-                            <div class="section-header-row" style="margin-bottom:0;">
-                                <label style="margin-bottom:0;">Question ${qIdx + 1}</label>
-                                <button type="button" class="btn-danger" style="width:auto; padding:5px 10px; font-size:11.5px;" onclick="removeQuestionBlock(this)">Remove</button>
-                            </div>
-                            <div class="form-group">
-                                <input type="text" class="q-text" placeholder="Enter question..." value="${data ? escapeHtml(data.text) : ''}" required>
-                            </div>
-                            <label style="margin-top:10px;">Options — tap a bubble to mark the correct answer</label>
-                            ${optionsHtml}
-                        `;
+                                    <div class="section-header-row" style="margin-bottom:0;">
+                                        <label style="margin-bottom:0;">Question ${qIdx + 1}</label>
+                                        <button type="button" class="btn-danger" style="width:auto; padding:5px 10px; font-size:11.5px;" onclick="removeQuestionBlock(this)">Remove</button>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" class="q-text" placeholder="Enter question..." value="${data ? escapeHtml(data.text) : ''}" required>
+                                    </div>
+                                    <label style="margin-top:10px;">Options — tap a bubble to mark the correct answer</label>
+                                    ${optionsHtml}
+                                `;
 
             list.appendChild(qDiv);
         }
@@ -2475,6 +3455,13 @@
 
         // Renders a single question with clickable options; feedback appears on click
         function renderCurrentQuestion() {
+            // Cancel any pending auto-advance from a previous question so it can't
+            // fire late and skip a question the user hasn't seen yet.
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
+
             const container = document.getElementById('quizQuestionsContainer');
             const nextBtn = document.getElementById('btnNextQuestion');
             const q = currentQuizQuestions[currentQuestionIndex];
@@ -2485,30 +3472,32 @@
             q.options.forEach((opt, oIdx) => {
                 const letter = String.fromCharCode(65 + oIdx);
                 optionsHtml += `
-                                                <div class="option-row" data-option-id="${opt.id}" data-is-correct="${opt.isCorrect}">
-                                                    <span class="bubble" data-letter="${letter}"></span>
-                                                    <span class="option-label" onclick="selectOption(${opt.id})">
-                                                        <span class="option-text">${escapeHtml(opt.text)}</span>
-                                                    </span>
-                                                </div>
-                                            `;
+                                                        <div class="option-row" data-option-id="${opt.id}" data-is-correct="${opt.isCorrect}">
+                                                            <span class="bubble" data-letter="${letter}"></span>
+                                                            <span class="option-label" onclick="selectOption(${opt.id})">
+                                                                <span class="option-text">${escapeHtml(opt.text)}</span>
+                                                            </span>
+                                                        </div>
+                                                    `;
             });
 
             container.innerHTML = `
-                                            <div class="question-block">
-                                                <p style="font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-bottom:8px;">
-                                                    ${currentQuestionIndex + 1}. ${escapeHtml(q.text)}
-                                                </p>
-                                                ${optionsHtml}
-                                                <div id="questionFeedback"></div>
-                                            </div>
-                                        `;
+                                                    <div class="question-block">
+                                                        <p style="font-family:var(--font-display); font-weight:600; font-size:15.5px; margin-bottom:8px;">
+                                                            ${currentQuestionIndex + 1}. ${escapeHtml(q.text)}
+                                                        </p>
+                                                        ${optionsHtml}
+                                                        <div id="questionFeedback"></div>
+                                                    </div>
+                                                `;
 
             nextBtn.disabled = true;
             nextBtn.textContent = 'Select an answer to continue';
         }
 
-        // Handles a click on an option: locks the question, reveals correct/incorrect
+        // Handles a click on an option: locks the question, reveals correct/incorrect,
+        // and automatically advances to the next question after a short delay
+        // (the Next/Finish button still works immediately if the user prefers).
         function selectOption(optionId) {
             const q = currentQuizQuestions[currentQuestionIndex];
 
@@ -2537,19 +3526,37 @@
                 }
             });
 
+            const isLastQuestion = currentQuestionIndex === currentQuizQuestions.length - 1;
+
             const feedback = document.getElementById('questionFeedback');
             feedback.innerHTML = wasCorrect
-                ? `<div class="feedback-banner correct">✓ Correct!</div>`
-                : `<div class="feedback-banner incorrect">✗ Not quite — the correct answer is highlighted above.</div>`;
+                ? `<div class="feedback-banner correct">✓ Correct! ${isLastQuestion ? 'Finishing up' : 'Moving to the next question'} in a moment…</div>`
+                : `<div class="feedback-banner incorrect">✗ Not quite — the correct answer is highlighted above. ${isLastQuestion ? 'Finishing up' : 'Moving to the next question'} in a moment…</div>`;
 
             updateQuizProgressStep();
 
             const nextBtn = document.getElementById('btnNextQuestion');
             nextBtn.disabled = false;
-            nextBtn.textContent = (currentQuestionIndex === currentQuizQuestions.length - 1) ? 'Finish Quiz' : 'Next Question';
+            nextBtn.textContent = isLastQuestion ? 'Finish Quiz' : 'Next Question';
+
+            // Auto-advance after a short pause so the learner has time to read the
+            // feedback. Cancelled automatically if they click Next/Finish sooner,
+            // or if they cancel/leave the quiz.
+            if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+            autoAdvanceTimeout = setTimeout(() => {
+                autoAdvanceTimeout = null;
+                goToNextQuestion();
+            }, AUTO_ADVANCE_DELAY_MS);
         }
 
         function goToNextQuestion() {
+            // A manual click should immediately cancel any pending auto-advance
+            // so the question doesn't get double-advanced.
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
+
             if (currentQuestionIndex < currentQuizQuestions.length - 1) {
                 currentQuestionIndex++;
                 renderCurrentQuestion();
@@ -2563,6 +3570,10 @@
         async function finishQuiz() {
             if (!currentQuizId) return;
             stopQuizTimer();
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
             clearAlert();
 
             const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -2619,44 +3630,44 @@
         function renderQuestionBreakdown(items) {
             if (!items || items.length === 0) {
                 return `
-                                            <div class="attempt-questions-breakdown">
-                                                <div class="breakdown-title" style="color:var(--ink-soft); font-size:13px; font-weight:normal; margin-bottom:0;">
-                                                    <em>No question details stored for this attempt.</em>
-                                                </div>
-                                            </div>
-                                        `;
+                                                    <div class="attempt-questions-breakdown">
+                                                        <div class="breakdown-title" style="color:var(--text-soft); font-size:13px; font-weight:normal; margin-bottom:0;">
+                                                            <em>No question details stored for this attempt.</em>
+                                                        </div>
+                                                    </div>
+                                                `;
             }
 
             return `
-                                        <div class="attempt-questions-breakdown">
-                                            <div class="breakdown-title">Detailed Question Review</div>
-                                            ${items.map((item, index) => {
+                                                <div class="attempt-questions-breakdown">
+                                                    <div class="breakdown-title">Detailed Question Review</div>
+                                                    ${items.map((item, index) => {
                 const qText = item.questionText || `Question ${index + 1}`;
                 const chosenOpt = item.selectedOptionText || 'Not Answered';
                 const correctOpt = item.correctOptionText || 'N/A';
                 const isCorrect = item.isCorrect === true;
 
                 return `
-                                                    <div class="q-review-card">
-                                                        <div class="q-review-text">${index + 1}. ${escapeHtml(qText)}</div>
-                                                        <div class="ans-row">
-                                                            <span class="ans-label">Your Choice:</span>
-                                                            <span class="ans-val ${isCorrect ? 'correct' : 'incorrect'}">
-                                                                ${isCorrect ? '✓' : '✗'} ${escapeHtml(chosenOpt)}
-                                                            </span>
-                                                        </div>
-                                                        ${!isCorrect ? `
-                                                        <div class="ans-row">
-                                                            <span class="ans-label">Correct Answer:</span>
-                                                            <span class="ans-val target-correct">
-                                                                ✓ ${escapeHtml(correctOpt)}
-                                                            </span>
-                                                        </div>` : ''}
-                                                    </div>
-                                                `;
+                                                            <div class="q-review-card">
+                                                                <div class="q-review-text">${index + 1}. ${escapeHtml(qText)}</div>
+                                                                <div class="ans-row">
+                                                                    <span class="ans-label">Your Choice:</span>
+                                                                    <span class="ans-val ${isCorrect ? 'correct' : 'incorrect'}">
+                                                                        ${isCorrect ? '✓' : '✗'} ${escapeHtml(chosenOpt)}
+                                                                    </span>
+                                                                </div>
+                                                                ${!isCorrect ? `
+                                                                <div class="ans-row">
+                                                                    <span class="ans-label">Correct Answer:</span>
+                                                                    <span class="ans-val target-correct">
+                                                                        ✓ ${escapeHtml(correctOpt)}
+                                                                    </span>
+                                                                </div>` : ''}
+                                                            </div>
+                                                        `;
             }).join('')}
-                                        </div>
-                                    `;
+                                                </div>
+                                            `;
         }
 
         // Generic collapse/expand toggle used by every attempt card (My History,
@@ -2687,56 +3698,56 @@
         function renderAttemptCard(attempt) {
             const passThreshold = attempt.passingPercentage != null ? attempt.passingPercentage : 50;
             const passed = attempt.percentage >= passThreshold;
-            const completedDate = attempt.completedAt ? new Date(attempt.completedAt).toLocaleString() : 'N/A';
-            const startedDate = attempt.startedAt ? new Date(attempt.startedAt).toLocaleString() : null;
+            const completedDate = formatIST(attempt.completedAt);
+            const startedDate = attempt.startedAt ? formatIST(attempt.startedAt) : null;
 
             const questionsHtml = renderQuestionBreakdown(attempt.answers || []);
 
             return `
-                                            <div class="attempt-card">
-                                                <div class="attempt-header" onclick="toggleAttemptCard(this)">
-                                                    <div class="attempt-header-main">
-                                                        <span class="chevron">▶</span>
-                                                        <div>
-                                                            <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(attempt.quizTitle || 'Quiz Attempt')}</strong>
-                                                            <span style="font-size:11.5px; color:var(--ink-soft);">${completedDate}</span>
+                                                    <div class="attempt-card">
+                                                        <div class="attempt-header" onclick="toggleAttemptCard(this)">
+                                                            <div class="attempt-header-main">
+                                                                <span class="chevron">▶</span>
+                                                                <div>
+                                                                    <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(attempt.quizTitle || 'Quiz Attempt')}</strong>
+                                                                    <span style="font-size:11.5px; color:var(--text-soft);">${completedDate}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="stamp ${passed ? 'pass' : 'fail'}">
+                                                                <span class="stamp-pct">${attempt.percentage}%</span>
+                                                                <span class="stamp-frac">${attempt.score}/${attempt.totalQuestions}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="attempt-body hidden">
+                                                            <div class="attempt-details-grid">
+                                                                <div class="detail-item">
+                                                                    <span class="label">Attempt ID</span>
+                                                                    <span class="value">#${attempt.id}</span>
+                                                                </div>
+                                                                <div class="detail-item">
+                                                                    <span class="label">Status</span>
+                                                                    <span class="value" style="color: ${passed ? 'var(--success)' : 'var(--danger)'};">
+                                                                        ${passed ? 'PASSED' : 'FAILED'}
+                                                                    </span>
+                                                                </div>
+                                                                <div class="detail-item">
+                                                                    <span class="label">Pass Mark</span>
+                                                                    <span class="value">${passThreshold}%</span>
+                                                                </div>
+                                                                <div class="detail-item">
+                                                                    <span class="label">Completed At</span>
+                                                                    <span class="value">${completedDate}</span>
+                                                                </div>
+                                                                ${startedDate ? `
+                                                                <div class="detail-item">
+                                                                    <span class="label">Started At</span>
+                                                                    <span class="value">${startedDate}</span>
+                                                                </div>` : ''}
+                                                            </div>
+                                                            ${questionsHtml}
                                                         </div>
                                                     </div>
-                                                    <div class="stamp ${passed ? 'pass' : 'fail'}">
-                                                        <span class="stamp-pct">${attempt.percentage}%</span>
-                                                        <span class="stamp-frac">${attempt.score}/${attempt.totalQuestions}</span>
-                                                    </div>
-                                                </div>
-                                                <div class="attempt-body hidden">
-                                                    <div class="attempt-details-grid">
-                                                        <div class="detail-item">
-                                                            <span class="label">Attempt ID</span>
-                                                            <span class="value">#${attempt.id}</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="label">Status</span>
-                                                            <span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">
-                                                                ${passed ? 'PASSED' : 'FAILED'}
-                                                            </span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="label">Pass Mark</span>
-                                                            <span class="value">${passThreshold}%</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="label">Completed At</span>
-                                                            <span class="value">${completedDate}</span>
-                                                        </div>
-                                                        ${startedDate ? `
-                                                        <div class="detail-item">
-                                                            <span class="label">Started At</span>
-                                                            <span class="value">${startedDate}</span>
-                                                        </div>` : ''}
-                                                    </div>
-                                                    ${questionsHtml}
-                                                </div>
-                                            </div>
-                                        `;
+                                                `;
         }
 
         // FETCH CANDIDATE'S OWN ATTEMPTS
@@ -2893,15 +3904,15 @@
                     const item = document.createElement('div');
                     item.className = 'quiz-card';
                     item.innerHTML = `
-                                                    <div>
-                                                        <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(user.fullName || user.userName)}</strong>
-                                                        <p style="font-size:12.5px; color:var(--ink-soft); margin-top:5px;">${escapeHtml(user.email)}</p>
-                                                    </div>
-                                                    <div class="quiz-actions">
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="viewUserAttempts('${user.id}', '${escapeHtml(user.fullName || user.email)}')">View Details</button>
-                                                        <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
-                                                    </div>
-                                                `;
+                                                            <div>
+                                                                <strong style="font-family:var(--font-display); font-size:16.5px;">${escapeHtml(user.fullName || user.userName)}</strong>
+                                                                <p style="font-size:12.5px; color:var(--text-soft); margin-top:5px;">${escapeHtml(user.email)}</p>
+                                                            </div>
+                                                            <div class="quiz-actions">
+                                                                <button style="width:auto; padding:9px 12px;" class="btn-secondary" onclick="viewUserAttempts('${user.id}', '${escapeHtml(user.fullName || user.email)}')">View Details</button>
+                                                                <button style="width:auto; padding:9px 12px;" class="btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
+                                                            </div>
+                                                        `;
                     usersList.appendChild(item);
                 });
 
@@ -2992,38 +4003,38 @@
                 items.forEach(item => {
                     const passThreshold = item.passingPercentage != null ? item.passingPercentage : 50;
                     const passed = item.percentage >= passThreshold;
-                    const completedDate = item.completedAt ? new Date(item.completedAt).toLocaleString() : 'N/A';
+                    const completedDate = formatIST(item.completedAt);
                     const guestDisplayName = escapeHtml(item.guestName || 'Guest');
 
                     const card = document.createElement('div');
                     card.className = 'attempt-card';
                     card.innerHTML = `
-                                                    <div class="attempt-header" onclick="toggleAttemptCard(this, (body) => loadGuestAttemptBreakdown(${item.id}, body))">
-                                                        <div class="attempt-header-main">
-                                                            <span class="chevron">▶</span>
-                                                            <div>
-                                                                <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(item.quizTitle || 'Quiz')}</strong>
-                                                                <span style="font-size:12.5px; color:var(--ink-soft);">Guest: ${guestDisplayName} — ${completedDate}</span>
+                                                            <div class="attempt-header" onclick="toggleAttemptCard(this, (body) => loadGuestAttemptBreakdown(${item.id}, body))">
+                                                                <div class="attempt-header-main">
+                                                                    <span class="chevron">▶</span>
+                                                                    <div>
+                                                                        <strong style="font-family:var(--font-display); font-size:17px; display:block;">${escapeHtml(item.quizTitle || 'Quiz')}</strong>
+                                                                        <span style="font-size:12.5px; color:var(--text-soft);">Guest: ${guestDisplayName} — ${completedDate}</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="stamp ${passed ? 'pass' : 'fail'}">
+                                                                    <span class="stamp-pct">${item.percentage}%</span>
+                                                                    <span class="stamp-frac">${item.score}/${item.totalQuestions}</span>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="stamp ${passed ? 'pass' : 'fail'}">
-                                                            <span class="stamp-pct">${item.percentage}%</span>
-                                                            <span class="stamp-frac">${item.score}/${item.totalQuestions}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="attempt-body hidden">
-                                                        <div class="attempt-details-grid">
-                                                            <div class="detail-item"><span class="label">Attempt ID</span><span class="value">#${item.id}</span></div>
-                                                            <div class="detail-item"><span class="label">Guest Name</span><span class="value">${guestDisplayName}</span></div>
-                                                            <div class="detail-item"><span class="label">Status</span><span class="value" style="color: ${passed ? 'var(--stamp-green)' : 'var(--margin-red)'};">${passed ? 'PASSED' : 'FAILED'}</span></div>
-                                                            <div class="detail-item"><span class="label">Pass Mark</span><span class="value">${passThreshold}%</span></div>
-                                                            <div class="detail-item"><span class="label">Completed At</span><span class="value">${completedDate}</span></div>
-                                                        </div>
-                                                        <div class="guest-breakdown-slot">
-                                                            <p class="empty-note">Loading breakdown…</p>
-                                                        </div>
-                                                    </div>
-                                                `;
+                                                            <div class="attempt-body hidden">
+                                                                <div class="attempt-details-grid">
+                                                                    <div class="detail-item"><span class="label">Attempt ID</span><span class="value">#${item.id}</span></div>
+                                                                    <div class="detail-item"><span class="label">Guest Name</span><span class="value">${guestDisplayName}</span></div>
+                                                                    <div class="detail-item"><span class="label">Status</span><span class="value" style="color: ${passed ? 'var(--success)' : 'var(--danger)'};">${passed ? 'PASSED' : 'FAILED'}</span></div>
+                                                                    <div class="detail-item"><span class="label">Pass Mark</span><span class="value">${passThreshold}%</span></div>
+                                                                    <div class="detail-item"><span class="label">Completed At</span><span class="value">${completedDate}</span></div>
+                                                                </div>
+                                                                <div class="guest-breakdown-slot">
+                                                                    <p class="empty-note">Loading breakdown…</p>
+                                                                </div>
+                                                            </div>
+                                                        `;
                     list.appendChild(card);
                 });
             } catch (err) {
@@ -3192,6 +4203,10 @@
             if (quizAutoSubmitTimeout) {
                 clearTimeout(quizAutoSubmitTimeout);
                 quizAutoSubmitTimeout = null;
+            }
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
             }
             clearAlert();
             localStorage.removeItem('jwtToken');

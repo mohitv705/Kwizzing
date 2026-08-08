@@ -46,7 +46,7 @@ public class AuthController : ControllerBase
             UserName = dto.Email,
             Email = dto.Email,
             FullName = dto.FullName,
-            PlainTextPassword = dto.Password// MOHIT: temporary for testing , to be removed later
+            //PlainTextPassword = dto.Password// MOHIT: temporary for testing , to be removed later
         };
 
         var result = await _userManager.CreateAsync(user, dto.Password);

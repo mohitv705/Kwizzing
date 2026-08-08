@@ -361,3 +361,27 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ==========================================
+# CUSTOM ADDITIONS FOR KWIZZING WEB API
+# ==========================================
+
+# Environment files & secret configurations
+.env
+*.env
+.env.*
+appsettings.Secrets.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# VS Code directory (allow team settings, ignore local state)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
